@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit Documentos PSS</title>
+<meta name="description" content="Ferramenta gratuita para professores reunirem os documentos de contratação do PSS da Secretaria da Educação do Paraná. A pessoa digita seus dados uma vez, segue uma lista de conferência com os links oficiais e gera as declarações e fichas já preenchidas, prontas para assinar no gov.br. Não é um site oficial do governo. Visual simples de celular, em etapas, com modo claro e escuro.">
+<style>
+/* VOICE: acolhedor, simples, de professor para professor
+   IDEA: a pasta de documentos que o professor leva ao NRE, organizada em etapas
+   PICTURE: a lista de conferência com barra de progresso é a própria figura
+   COLOUR and TYPE: azul-petróleo, verde para "pronto", âmbar para "atenção"; Atkinson Hyperlegible
+   LAYOUT: uma coluna, etapas numeradas no topo, uma ação principal por tela */
+:root{color-scheme:light;--bg:#f6f8f9;--card:#ffffff;--ink:#14212a;--muted:#465860;--line:#d5dee2;--field:#647882;--pri:#0b5d73;--pri-ink:#ffffff;--tint:#dcebf0;--head:#0b5d73;--head-ink:#ffffff;--ok:#19703a;--ok-bg:#e6f4ea;--warn:#7a4f00;--warn-bg:#fff4dc;--err:#a3271b;--body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1719;--card:#172327;--ink:#e8f0f2;--muted:#a9babf;--line:#2b3b40;--field:#8ba1a9;--pri:#5cc3dc;--pri-ink:#08262f;--tint:#17343d;--head:#12343f;--head-ink:#e8f0f2;--ok:#6fd394;--ok-bg:#14301f;--warn:#f2c35b;--warn-bg:#33290f;--err:#ff9b8f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1719;--card:#172327;--ink:#e8f0f2;--muted:#a9babf;--line:#2b3b40;--field:#8ba1a9;--pri:#5cc3dc;--pri-ink:#08262f;--tint:#17343d;--head:#12343f;--head-ink:#e8f0f2;--ok:#6fd394;--ok-bg:#14301f;--warn:#f2c35b;--warn-bg:#33290f;--err:#ff9b8f}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);overflow-wrap:break-word;overflow-x:hidden;overflow-x:clip}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0 0 .4em}
+a{color:var(--pri);overflow-wrap:anywhere;padding-block:3px}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px;border-radius:6px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--head);color:var(--head-ink);padding:20px 0 0}
+header h1{font-size:clamp(26px,6vw,36px);margin:0 0 6px}
+header p{margin:0 0 8px;max-width:62ch}
+header :focus-visible{outline-color:var(--head-ink)}
+body[data-v]:not([data-v=inicio]) .intro{display:none}
+.prog{display:flex;align-items:center;gap:12px;margin:12px 0 14px;font-weight:700}
+.bar{flex:1;height:12px;border-radius:99px;background:rgba(255,255,255,.3);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--head-ink);transition:width .4s}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+nav a{display:grid;justify-items:center;align-content:center;gap:3px;min-height:64px;padding:6px 2px;border-radius:12px 12px 0 0;color:var(--head-ink);text-decoration:none;font-weight:700;font-size:16px;line-height:1.2;text-align:center}
+nav a b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid currentColor;font-size:16px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+@media (min-width:620px){nav a{grid-auto-flow:column;gap:8px;min-height:52px}}
+
+p,li,.note,.hint,.card p{text-align:justify;hyphens:none;-webkit-hyphens:none}.intro,.saved,.howto span{text-align:justify}h1,h2,h3,.actions{text-align:center}h4{text-align:left}
+</style>
+<header><div class="wrap">
+<h1>Kit Documentos PSS</h1>
+<p class="intro">Junte os documentos da contratação do PSS da SEED-PR sem se perder: preencha seus dados uma vez, siga a lista com os links oficiais e gere as declarações prontas para assinar.</p>
+<p>Ferramenta gratuita, feita por professores. <strong>Não é um site oficial</strong> da SEED nem do Governo do Paraná.</p>
+<div class="prog" aria-live="polite"><span id="progTxt">0 de 18 prontos</span><div class="bar" aria-hidden="true"><i id="progBar"></i></div></div>
+<nav aria-label="Etapas">
+<a href="#inicio" aria-current="page"><b>?</b>Ajuda</a>
+<a href="#dados"><b>1</b>Dados</a>
+<a href="#lista"><b>2</b>Lista</a>
+<a href="#fichas"><b>3</b>Fichas</a>
+<a href="#enviar"><b>4</b>Enviar</a>
+</nav></div></header>
+
+<style>
+main{padding:28px 0 40px}
+section[hidden]{display:none}
+h2{font-size:26px}h2:focus{outline:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 14px}
+.note{background:var(--warn-bg);color:var(--ink);border-left:6px solid var(--warn);border-radius:12px;padding:12px 14px;margin:0 0 16px}
+.okn{background:var(--ok-bg);border-left-color:var(--ok)}
+.inf{background:var(--tint);border-left-color:var(--pri)}
+label{display:block;font-weight:700;margin:12px 0 4px}
+.hint{font-weight:400;color:var(--muted);font-size:16px}
+::placeholder{color:var(--muted);opacity:.85}
+input,select,textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:2px solid var(--field);border-radius:12px;background:var(--bg);color:var(--ink);min-height:48px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 14px}
+fieldset{border:0;padding:0;margin:0 0 6px}
+legend{font-size:20px;font-weight:700;margin:10px 0 2px;padding:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 20px;border-radius:12px;border:2px solid var(--pri);background:var(--pri);color:var(--pri-ink);font:inherit;font-weight:700;cursor:pointer;text-decoration:none;text-align:center}
+.btn.sec{background:transparent;color:var(--pri)}
+.btn[disabled]{opacity:.55;cursor:progress}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.saved{color:var(--ok);font-weight:700;min-height:1.5em;margin:8px 0 0}
+.saved:empty{min-height:0;margin:0}
+.err{color:var(--err);font-weight:700}
+.saved.w{color:var(--warn)}
+details{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:14px 0}
+summary{min-height:48px;display:flex;align-items:center;gap:8px;padding:8px 16px;font-weight:700;cursor:pointer}
+details>div{padding:0 16px 16px}
+</style>
+<main class="wrap">
+<style>
+.hero{display:grid;gap:14px}
+.hero>*{margin:0}
+.howto{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:p}
+.howto li{counter-increment:p;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.howto li::before{content:counter(p);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--pri);color:var(--pri-ink);font-weight:700;font-size:20px}
+.howto strong{display:block;font-size:18px}
+.howto span{color:var(--muted)}
+</style>
+<section id="inicio">
+<div class="hero">
+<h2 tabindex="-1">Antes de começar</h2>
+<p>Este kit ajuda você a juntar <strong>os documentos da contratação do PSS</strong> e já entrega as declarações preenchidas. Leva uns 10 minutos, e você pode parar e voltar quando quiser.</p>
+<div class="note" data-semdl hidden><strong>Para baixar os PDFs por este link, entre na sua conta Claude</strong> (ela pode ser criada de graça): use o botão “Entrar” ou “Sign in”, no alto da página, antes de preencher. Sem conta, você ainda pode usar a lista, abrir os links e copiar o texto das declarações.</div>
+<ol class="howto">
+<li><div><strong>Preencha seus dados uma vez</strong><span>Nome, CPF, endereço, conta do Banco do Brasil e dependentes. Tenha à mão o RG, o CPF e os dados da conta.</span></div></li>
+<li><div><strong>Siga a lista de documentos</strong><span>Cada item tem o link oficial para tirar o documento.</span></div></li>
+<li><div><strong>Gere as fichas prontas</strong><span>Declarações, Termo de Ciência, Ficha Cadastral e ASO já saem com seus dados. Confira, assine no gov.br (assinador.iti.br) e leve o ASO para o médico assinar.</span></div></li>
+<li><div><strong>Envie na Pasta Virtual e leve no dia</strong><span>A última etapa mostra qual tipo escolher na Pasta Virtual da SEED e o que levar no atendimento do NRE.</span></div></li>
+</ol>
+<div class="note okn"><strong>Seus dados são só seus.</strong> Ficam guardados apenas neste aparelho e neste navegador; nada é enviado para a internet. Em alguns navegadores (Brave, Safari) e na janela anônima, eles podem ser apagados quando você fecha a página. Por isso, antes de sair, toque em <strong>“Baixar tudo”</strong>: o arquivo traz os PDFs e uma cópia dos seus dados para recuperar depois.</div>
+<div class="note">Este kit <strong>não é oficial e não substitui o edital</strong>. Os textos seguem os modelos do Edital n.º 52/2026 – GS/SEED e da página de documentos da SEED, mas quem analisa e decide é o NRE. Confira sempre o edital vigente.</div>
+<div class="actions"><a class="btn" href="#dados" id="comecar">Começar agora</a><a class="btn sec" href="#fichas">Só quero imprimir as fichas em branco</a><a class="btn sec" href="https://www.educacao.pr.gov.br/DocumentosContratacaoPSS">Página oficial da SEED</a></div>
+</div>
+</section>
+
+<style>
+.dep{border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;margin:10px 0;background:var(--bg)}
+.dep h4{margin:12px 0 0;font-size:17px}
+#depVazio{margin:6px 0}
+</style>
+<section id="dados" hidden>
+<h2 tabindex="-1">1. Seus dados</h2>
+<div class="note okn">Seus dados ficam <strong>só neste aparelho</strong> e servem para preencher as declarações. Eles são salvos sozinhos enquanto você digita.</div>
+<div class="note" id="semLs" hidden>Este navegador não está deixando guardar os dados. Você pode usar o kit normalmente, mas preencha e baixe tudo de uma vez, sem fechar a página.</div>
+<div class="card"><h3>Já usou o kit antes?</h3><p class="hint" style="margin:4px 0 8px">Recupere seus dados e arquivos com o .zip do “Baixar tudo” (ou só os dados, com o arquivo <em>00_meus_dados_kit_pss.json</em> que vem dentro dele).</p>
+<label class="btn sec up" style="margin:0">Recuperar meus dados<input type="file" id="restore" accept=".zip,.json,application/json,application/zip" class="sr"></label><p class="saved" id="restoreMsg" role="status"></p></div>
+<form id="f" class="card" novalidate>
+<fieldset><legend>Identificação</legend>
+<label for="nome">Nome completo</label><input id="nome" autocomplete="name">
+<div class="row">
+<div><label for="cpf">CPF</label><input id="cpf" inputmode="numeric" placeholder="000.000.000-00" data-fmt="cpf" aria-describedby="cpfMsg"><p class="hint err" id="cpfMsg" role="status" style="margin:4px 0 0"></p></div>
+<div><label for="rg">RG <span class="hint">(deixe em branco se a sua identidade é a nova, com o número do CPF)</span></label><input id="rg"></div>
+<div><label for="orgao">Órgão emissor do RG <span class="hint">(como está no documento)</span></label><input id="orgao" placeholder="ex.: SESP, IIPR, SSP"></div>
+<div><label for="rgUf">Estado que emitiu o RG</label><input id="rgUf" placeholder="PR" maxlength="2" data-fmt="uf"></div>
+<div><label for="nasc">Data de nascimento</label><input id="nasc" inputmode="numeric" placeholder="dd/mm/aaaa" data-fmt="data"></div>
+<div><label for="sexo">Sexo <span class="hint">(como nos formulários oficiais)</span></label><select id="sexo"><option value="">Escolha</option><option>Masculino</option><option>Feminino</option></select></div>
+<div><label for="civil">Estado civil</label><select id="civil"><option value="">Escolha</option><option>solteiro(a)</option><option>casado(a)</option><option>divorciado(a)</option><option>viúvo(a)</option><option>em união estável</option></select></div>
+<div><label for="nac">Nacionalidade <span class="hint">(em branco = brasileira)</span></label><input id="nac"></div>
+</div>
+<label for="mae">Nome da mãe</label><input id="mae">
+<label for="pai">Nome do pai</label><input id="pai">
+<label for="fone">Celular</label><input id="fone" inputmode="tel" placeholder="(41) 90000-0000"></fieldset>
+<fieldset><legend>Endereço</legend>
+<label for="end">Rua e número</label><input id="end">
+<div class="row">
+<div><label for="bairro">Bairro</label><input id="bairro"></div>
+<div><label for="cidade">Cidade</label><input id="cidade"></div>
+<div><label for="uf">UF</label><input id="uf" placeholder="PR" maxlength="2" data-fmt="uf"></div>
+<div><label for="cep">CEP</label><input id="cep" inputmode="numeric" placeholder="00000-000" data-fmt="cep"></div>
+</div></fieldset>
+<fieldset><legend>Inscrição no PSS</legend>
+<div class="row">
+<div><label for="edital">Edital</label><input id="edital" placeholder="52/2026"></div>
+<div><label for="nre">NRE de inscrição</label><input id="nre" list="nres" placeholder="ex.: Curitiba"><datalist id="nres"></datalist></div>
+<div><label for="funcao">Função</label><select id="funcao"><option>Professor</option><option>Professor Pedagogo</option><option>Intérprete</option></select></div>
+</div></fieldset>
+<fieldset><legend>Conta no Banco do Brasil</legend>
+<div class="row">
+<div><label for="ag">Agência <span class="hint">(com o dígito)</span></label><input id="ag" placeholder="0000-0"></div>
+<div><label for="conta">Conta <span class="hint">(com o dígito)</span></label><input id="conta" placeholder="00000-0"></div>
+<div><label for="tipoConta">Tipo</label><select id="tipoConta"><option>conta corrente</option><option>conta salário</option></select></div>
+</div></fieldset>
+<fieldset><legend>Imposto de Renda</legend>
+<label for="ir">Você entrega a declaração anual do Imposto de Renda?</label>
+<select id="ir"><option value="">Escolha</option><option value="sim">Sim, eu declaro</option><option value="nao">Não, sou isento(a)</option></select>
+<div id="irBox" hidden><p class="hint" style="margin:8px 0 0">O kit vai gerar a Declaração de Isenção. Confira os anos abaixo.</p>
+<div class="row">
+<div><label for="irBase">Ano-base</label><input id="irBase" inputmode="numeric" maxlength="4"></div>
+<div><label for="irEx">Exercício</label><input id="irEx" inputmode="numeric" maxlength="4"></div>
+</div></div></fieldset>
+<fieldset><legend>Cônjuge e dependentes</legend>
+<p class="hint" style="margin:0">Quem está na sua declaração do Imposto de Renda. Eles entram na Autorização do Decreto 2141 e na Ficha Cadastral.</p>
+<p id="depVazio">Nenhum dependente informado.</p>
+<div id="deps"></div>
+<button class="btn sec" type="button" id="addDep">Adicionar dependente</button></fieldset>
+<fieldset><legend>Outro cargo público</legend>
+<label for="acum">Você tem outro cargo, emprego ou função pública agora, inclusive aposentadoria? <span class="hint">(ex.: concurso em prefeitura)</span></label>
+<select id="acum"><option value="">Escolha</option><option value="nao">Não</option><option value="sim">Sim</option></select>
+<div id="acumBox" hidden><p class="hint" style="margin:8px 0 0">Dados desse cargo. Se tiver mais de um, complete o 2º cargo à mão no PDF impresso.</p>
+<div class="row">
+<div><label for="aOrgao">Nome do órgão</label><input id="aOrgao" placeholder="ex.: Prefeitura Municipal"></div>
+<div><label for="aEsfera">Esfera</label><select id="aEsfera"><option>Estadual</option><option>Municipal</option><option>Federal</option><option>Conveniada</option></select></div>
+<div><label for="aCargo">Cargo</label><input id="aCargo" placeholder="Professor"></div>
+<div><label for="aRegime">Regime</label><select id="aRegime"><option>Contrato Temporário</option><option>Estatutário</option><option>CLT</option><option>Cargo Comissionado</option></select></div>
+<div><label for="aSit">Situação</label><select id="aSit"><option>Ativo</option><option>Inativo (aposentado)</option></select></div>
+<div><label for="aAdm">Data de admissão</label><input id="aAdm" inputmode="numeric" placeholder="dd/mm/aaaa" data-fmt="data"></div>
+<div><label for="aCH">Carga horária semanal</label><input id="aCH" inputmode="numeric" placeholder="40"></div>
+<div><label for="aM">Horário de manhã</label><input id="aM" placeholder="07h30 às 11h50"></div>
+<div><label for="aT">Horário de tarde</label><input id="aT" placeholder="13h às 17h20"></div>
+<div><label for="aN">Horário de noite</label><input id="aN" placeholder="19h às 22h30"></div>
+</div></div></fieldset>
+<details id="extras"><summary>Dados extras para a Ficha Cadastral (opcional)</summary><div>
+<p class="hint" style="margin:0">Preencha o que souber. O que ficar em branco sai com uma linha para completar à mão.</p>
+<div class="row">
+<div><label for="listaPss">Lista da inscrição</label><select id="listaPss"><option value="">Escolha</option><option value="AMPLA">Ampla concorrência</option><option value="PN">Pessoa negra (PN)</option><option value="PCD">Pessoa com deficiência (PCD)</option></select></div>
+<div><label for="raca">Raça/cor <span class="hint">(campo do formulário)</span></label><select id="raca"><option value="">Escolha</option><option value="0">Indígena</option><option value="2">Branca</option><option value="4">Negra</option><option value="6">Amarela</option><option value="8">Parda</option></select></div>
+<div><label for="nascCidade">Cidade onde nasceu</label><input id="nascCidade"></div>
+<div><label for="nascUf">Estado onde nasceu</label><input id="nascUf" maxlength="2" placeholder="PR" data-fmt="uf"></div>
+<div><label for="sangue">Tipo sanguíneo</label><input id="sangue" placeholder="ex.: O+" maxlength="4"></div>
+<div><label for="fone2">Telefone de recados</label><input id="fone2" inputmode="tel"></div>
+<div><label for="rgData">Data de emissão do RG</label><input id="rgData" inputmode="numeric" placeholder="dd/mm/aaaa" data-fmt="data"></div>
+<div><label for="pis">PIS/PASEP</label><input id="pis" inputmode="numeric" placeholder="000.00000.00-0"></div>
+</div>
+<div class="row">
+<div><label for="titulo">Título de eleitor</label><input id="titulo" inputmode="numeric" placeholder="0000 0000 0000"></div>
+<div><label for="zona">Zona</label><input id="zona" inputmode="numeric"></div>
+<div><label for="secao">Seção</label><input id="secao" inputmode="numeric"></div>
+<div><label for="tituloData">Emissão do título</label><input id="tituloData" inputmode="numeric" placeholder="dd/mm/aaaa" data-fmt="data"></div>
+<div><label for="tituloUf">Estado do título</label><input id="tituloUf" maxlength="2" placeholder="PR" data-fmt="uf"></div>
+</div>
+<div class="row">
+<div><label for="cnh">CNH <span class="hint">(se tiver)</span></label><input id="cnh" inputmode="numeric"></div>
+<div><label for="cnhTipo">Categoria da CNH</label><input id="cnhTipo" maxlength="3" placeholder="AB" data-fmt="uf"></div>
+<div><label for="cnhData">Emissão da CNH</label><input id="cnhData" inputmode="numeric" placeholder="dd/mm/aaaa" data-fmt="data"></div>
+<div><label for="cnhVenc">Vencimento da CNH</label><input id="cnhVenc" inputmode="numeric" placeholder="dd/mm/aaaa" data-fmt="data"></div>
+</div>
+<div class="row">
+<div><label for="ctps">Carteira de Trabalho: número</label><input id="ctps" inputmode="numeric"></div>
+<div><label for="ctpsSerie">Série</label><input id="ctpsSerie"></div>
+<div><label for="ctpsUf">Estado da CTPS</label><input id="ctpsUf" maxlength="2" placeholder="PR" data-fmt="uf"></div>
+<div><label for="ctpsData">Emissão da CTPS</label><input id="ctpsData" inputmode="numeric" placeholder="dd/mm/aaaa" data-fmt="data"></div>
+</div>
+<div class="row">
+<div><label for="mil">Documento militar: número <span class="hint">(só homens)</span></label><input id="mil"></div>
+<div><label for="milCat">Tipo do documento militar</label><input id="milCat" placeholder="ex.: Certificado de Dispensa de Incorporação"></div>
+</div>
+<div class="row">
+<div><label for="escol">Escolaridade</label><select id="escol"><option value="">Escolha</option><option value="sc">Superior completo</option><option value="si">Superior incompleto (cursando)</option><option value="mc">Ensino médio completo</option></select></div>
+<div><label for="curso">Curso de graduação</label><input id="curso" placeholder="ex.: Licenciatura em Matemática"></div>
+<div><label for="inst">Instituição</label><input id="inst"></div>
+<div><label for="anoConc">Ano de conclusão</label><input id="anoConc" inputmode="numeric" maxlength="4"></div>
+<div><label for="modal">Modalidade</label><select id="modal"><option value="">Escolha</option><option value="p">Presencial</option><option value="d">À distância</option></select></div>
+<div><label for="posInst">Pós-graduação: instituição</label><input id="posInst"></div>
+<div><label for="posCH">Pós-graduação: carga horária</label><input id="posCH" inputmode="numeric"></div>
+</div>
+</div></details>
+<div class="actions"><button class="btn" type="submit">Salvar e continuar</button></div>
+<p class="saved" id="savedMsg" role="status"></p>
+</form>
+<details id="apagar"><summary>Apagar meus dados deste aparelho</summary><div>
+<p style="margin:0 0 10px">Use em computador compartilhado, como o da escola. Apaga os dados digitados e os arquivos guardados neste navegador. Se quiser manter uma cópia, use antes o “Baixar tudo”.</p>
+<button class="mini rm" type="button" id="wipe">Apagar tudo deste aparelho</button><p class="saved" id="wipeMsg" role="status"></p></div></details>
+</section>
+
+<style>
+.doc{display:grid;grid-template-columns:48px 1fr;gap:4px 8px;align-items:start}
+.ck{display:grid;place-items:center;width:48px;height:48px;margin:-10px 0 0 -10px;cursor:pointer}
+.ck input{width:28px;height:28px;min-height:0;margin:0;padding:0;accent-color:var(--ok);cursor:pointer}
+.doc h4{font-size:18px;margin:0}
+.doc h4 label{display:inline;margin:0;cursor:pointer}
+.doc p{margin:4px 0;color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.links a{display:inline-flex;align-items:center;min-height:48px;padding:4px 14px;border:2px solid var(--pri);border-radius:10px;font-weight:700;text-decoration:none}
+.tag{display:inline-block;font-size:16px;font-weight:700;padding:1px 10px;border-radius:99px;margin:4px 6px 0 0}
+.t-ficha{background:var(--ok-bg);color:var(--ok)}.t-site{background:var(--tint);color:var(--pri)}.t-seu{background:var(--warn-bg);color:var(--warn)}
+.done{border-color:var(--ok);border-width:2px}
+.st{display:block;font-weight:700;color:var(--ok)}.st.w{color:var(--warn)}
+.files{margin-top:10px}
+.file{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--bg)}
+.file>span:first-child{overflow-wrap:anywhere;flex:1 1 180px}
+.fa{display:flex;gap:8px;flex-wrap:wrap}
+.mini{min-height:48px;padding:4px 14px;border-radius:10px;border:2px solid var(--pri);background:transparent;color:var(--pri);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.mini.rm{border-color:var(--field);color:var(--muted)}
+.up{margin-top:8px}.up:focus-within{outline:3px solid var(--pri);outline-offset:2px}
+.grp{font-size:20px;margin:24px 0 8px}
+</style>
+<section id="lista" hidden>
+<h2 tabindex="-1">2. Lista de documentos</h2>
+<div class="note okn">Em cada item, abra o link, baixe o documento e toque em <strong>“Guardar arquivo aqui”</strong>. Assim fica tudo junto neste aparelho, e o item é marcado como pronto.</div>
+<p>As etiquetas mostram o caminho: <span class="tag t-ficha">o kit preenche</span><span class="tag t-site">tirar no site</span><span class="tag t-seu">você já tem</span></p>
+<div id="docs"></div>
+<div class="card" id="outrosForm">
+<h3>Formulários só para casos especiais</h3>
+<p class="hint" style="margin:4px 0 8px">Estão na página da SEED, mas não fazem parte da contratação normal.</p>
+<ul class="steps">
+<li><strong>Termo de desistência do contrato (Anexo IX)</strong>: só se você for desistir. Ao assinar, você sai de todo o processo seletivo deste edital (item 14). <a href="https://www.educacao.pr.gov.br/sites/seed/files/documento/2026-07/pss_termo_desistencia_contrato.pdf">Modelo da SEED</a></li>
+<li><strong>Formulário para recurso no e-Protocolo</strong>: só se precisar contestar algo, por exemplo um bloqueio por impedimento (subitem 12.13: prazo de 2 dias úteis, protocolo para SEED/PTG). <a href="https://www.educacao.pr.gov.br/sites/seed/files/documento/2026-07/pss_formulario_recurso_eprotocolo.pdf">Modelo da SEED</a></li>
+</ul>
+</div>
+<div class="card" id="pastaBox"><h3>Baixar tudo</h3><p class="hint" style="margin:4px 0 0">Junta as fichas geradas e os arquivos guardados numa pasta <strong>Documentos_PSS</strong>, numerados na ordem da lista, com uma <strong>cópia dos seus dados</strong> para recuperar depois, até em outro aparelho.</p>
+<div class="actions"><button class="btn" type="button" data-pasta="zip">Baixar tudo (.zip)</button><button class="btn sec" type="button" data-pasta="dir" id="dirBtn" hidden>Gravar numa pasta do aparelho</button></div>
+<p class="saved" id="pastaMsg" role="status"></p><p class="hint" id="bkInfo" style="margin:0"></p></div>
+</section>
+
+<style>
+.ficha{display:grid;gap:10px}
+.ficha h3{font-size:18px;margin:0}
+.ficha p{margin:2px 0 0;color:var(--muted)}
+.ficha p.err{color:var(--err)}
+.ficha .actions{margin-top:2px}
+pre.txt{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.5 var(--body);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0 0;max-height:50vh;overflow:auto}
+</style>
+<section id="fichas" hidden>
+<h2 tabindex="-1">3. Fichas e declarações prontas</h2>
+<div class="note" id="faltaDados" hidden>Faltam alguns dados na etapa 1: <span id="faltaLista"></span>. <a href="#dados">Completar meus dados</a></div>
+<div class="note" data-semdl hidden><strong>Sem conta Claude aberta, este link não consegue baixar arquivos.</strong> Você pode gerar as fichas (elas ficam guardadas neste aparelho), conferir e copiar o texto. Para baixar os PDFs, entre na sua conta no botão “Entrar” ou “Sign in”, no alto da página, e toque em “Baixar tudo”.</div>
+<p>Gere cada ficha, confira e <strong>assine no gov.br</strong> (<a href="https://assinador.iti.br">assinador.iti.br</a>). A assinatura digital tem validade legal. Se mudar algum dado depois, gere e assine de novo. O texto segue o modelo oficial; se preferir, use o modelo em branco pelo link de cada ficha.</p>
+<div class="card" id="brancoBox"><h3>Só quer imprimir em branco?</h3><p class="hint" style="margin:4px 0 8px">Baixe as fichas sem dados para preencher à mão, já com o texto do Edital n.º 52/2026. Não precisa preencher a etapa 1.</p>
+<div class="actions" style="margin-top:0"><button class="btn" type="button" data-brancozip="1">Baixar todas em branco (.zip)</button></div>
+<details><summary>Escolher uma por uma</summary><div class="actions" id="brancoList" style="margin-top:0"></div></details><p class="saved" id="brancoMsg" role="status"></p></div>
+<div id="fichaList"></div>
+<div id="fichaOutros"></div>
+<div class="card"><h3>Guardar tudo numa pasta</h3>
+<div class="actions"><button class="btn sec" type="button" data-pasta="zip">Baixar tudo (.zip)</button><a class="btn sec" href="#lista">Ver arquivos guardados</a></div><p class="saved" id="pastaMsg2" role="status"></p></div>
+</section>
+
+<style>
+ol.steps{padding-left:1.3em;margin:8px 0 0}ol.steps li{margin:0 0 12px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted)}
+@media (max-width:600px){thead{display:none}tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}td{display:block;border:0;padding:2px 0}td::before{content:attr(data-l) ": ";font-weight:700;color:var(--muted)}}
+footer{padding:0 0 48px;color:var(--muted)}
+</style>
+<section id="enviar" hidden>
+<h2 tabindex="-1">4. Enviar e entregar</h2>
+<div class="card"><h3>Na Pasta Virtual da SEED</h3>
+<ol class="steps">
+<li>Entre em <a href="https://pastavirtualseed.paas.pr.gov.br/">pastavirtualseed.paas.pr.gov.br</a> com sua conta da Central de Segurança do Paraná.</li>
+<li>Em <strong>Meus Documentos</strong>, clique em <strong>Adicionar</strong>, escolha o tipo, anexe o PDF (até 10 MB) e preencha os campos.</li>
+<li><strong>Digite os números com pontos e traços</strong> (ex.: 000.000.000-00) e confira na tela antes de enviar. Números sem formatação às vezes ficam gravados em branco.</li>
+<li>Clique em <strong>Enviar para Análise</strong>. Depois de enviado, o documento fica travado: só dá para corrigir se o NRE devolver.</li>
+<li>Cada tipo de documento único (título, conta, RG, PIS, antecedentes) aceita <strong>um arquivo só</strong>. Revise antes de enviar.</li>
+<li>Na <strong>Ficha Cadastral</strong>, confira também o e-mail antes de enviar.</li>
+</ol></div>
+<div class="card"><h3>Qual tipo escolher na Pasta</h3>
+<table><thead><tr><th>Documento</th><th>Tipo na Pasta Virtual</th></tr></thead><tbody id="tipos"></tbody></table></div>
+<div class="card"><h3>No dia da apresentação no NRE</h3>
+<ol class="steps">
+<li>Leve os <strong>originais</strong>: documento com foto, diplomas, históricos e carteira de trabalho.</li>
+<li>Leve impressos o <strong>Termo de Ciência</strong> da conta assinado e a cópia do comprovante do Banco do Brasil.</li>
+<li>Leve o <strong>ASO</strong> assinado pelo médico, emitido nos 90 dias anteriores à contratação.</li>
+<li>Se pedirem, leve a certidão da <strong>Polícia Federal</strong> e a do <strong>Cartório Distribuidor</strong> (a Pasta Virtual não tem espaço para elas).</li>
+<li>Se algum campo ficou errado na Pasta, leve anotado o dado correto: o NRE pode corrigir no atendimento.</li>
+</ol></div>
+<div class="card"><h3>Dúvidas</h3>
+<p style="margin:0">Fale com o RH do seu NRE. <span id="nreMail"></span>A lista de contatos de todos os NREs está em <a href="https://www.educacao.pr.gov.br/FAQ/processo_seletivo_simplificado">PSS – Perguntas frequentes</a>.</p></div>
+</section>
+</main>
+<footer class="wrap"><p>Kit gratuito e aberto, feito para ajudar colegas professores. Não é um site oficial. Confira sempre o <a href="https://www.documentador.pr.gov.br/documentador/pub.do?action=d&amp;uuid=@gtf-escriba-seed@13a247a5-dd83-497a-af2a-2ce1e236ff6a&amp;emPg=true">Edital n.º 52/2026 (retificado)</a> e a página <a href="https://www.educacao.pr.gov.br/DocumentosContratacaoPSS">Documentos para Contratação PSS</a>.</p></footer>
+<script>
+(()=>{
+const KEY="kitpss_v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const say=(el,t,kind)=>{if(typeof el==="string")el=$(el);if(!el)return;el.textContent=t;el.className="saved"+(kind===1?" err":kind===2?" w":"")};
+
+/* ---------- estado guardado só neste aparelho ---------- */
+let st={d:{},ok:{},gen:{}},LSOK=true;
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.d)st=s}catch(e){LSOK=false}
+if(!st.ok)st.ok={};if(!st.gen)st.gen={};
+try{localStorage.setItem(KEY+"_t","1");localStorage.removeItem(KEY+"_t")}catch(e){LSOK=false}
+if(!LSOK)$("semLs").hidden=false;
+const save=()=>{if(!LSOK)return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){LSOK=false;$("semLs").hidden=false}};
+const d=()=>st.d;
+let IDB=null,SEQ=0;
+const idb=()=>IDB||(IDB=new Promise((ok,no)=>{try{const r=indexedDB.open("kitpss_arquivos",1);r.onupgradeneeded=()=>r.result.createObjectStore("f",{keyPath:"k"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
+const tx=async(m,fn)=>{const db=await idb();return new Promise((ok,no)=>{const t=db.transaction("f",m);const r=fn(t.objectStore("f"));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})};
+const putF=(doc,name,blob,gen)=>tx("readwrite",o=>o.put({k:doc+"|"+Date.now()+"|"+(SEQ++)+"|"+name,doc,name,blob,size:blob.size,at:Date.now(),gen:gen||""}));
+const allF=()=>tx("readonly",o=>o.getAll());
+const delF=k=>tx("readwrite",o=>o.delete(k));
+
+/* ---------- campos do formulário ---------- */
+const F=["nome","cpf","rg","orgao","rgUf","nasc","sexo","civil","nac","mae","pai","fone","end","bairro","cidade","uf","cep","edital","nre","funcao","ag","conta","tipoConta","ir","irBase","irEx","apos","acum","aOrgao","aEsfera","aCargo","aRegime","aSit","aAdm","aCH","aM","aT","aN","listaPss","raca","nascCidade","nascUf","sangue","fone2","rgData","pis","titulo","zona","secao","tituloData","tituloUf","cnh","cnhTipo","cnhData","cnhVenc","ctps","ctpsSerie","ctpsUf","ctpsData","mil","milCat","escol","curso","inst","anoConc","modal","posInst","posCH"];
+const NOW=new Date(),EX=NOW.getMonth()>=5?NOW.getFullYear():NOW.getFullYear()-1;
+const DEF={edital:"52/2026",uf:"PR",funcao:"Professor",irEx:String(EX),irBase:String(EX-1)};
+const parseDep=l=>{const p=l.replace(/^\s*nome\s*:\s*/i,"").split(/\s+[–—-]\s+/).map(s=>s.replace(/^\s*(cpf|rg)\s*:\s*/i,"").trim()).filter(Boolean);const o={nome:p.shift()||"",par:"",cpf:"",rg:""};p.forEach(x=>{if(/^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$/.test(x))o.cpf=x;else o.par=o.par?o.par+" "+x:x});return o};
+function migrate(x){
+ if(!Array.isArray(x.deps))x.deps=typeof x.dep==="string"?x.dep.split(/\n/).map(s=>s.trim()).filter(Boolean).map(parseDep):[];
+ delete x.dep;
+ if(x.aHor&&!x.aM&&!x.aT&&!x.aN){let hit=0;x.aHor.split(/[;\n]/).forEach(s=>{const m=s.trim().match(/^(manh[ãa]|tarde|noite)\s*:?\s*(.+)$/i);if(m){hit=1;x[{m:"aM",t:"aT",n:"aN"}[m[1][0].toLowerCase()]]=m[2].trim()}});if(hit)delete x.aHor}
+ return x}
+const dig=v=>String(v||"").replace(/\D/g,"");
+const FMT={cpf:v=>{const n=dig(v);return n.length===11?n.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,"$1.$2.$3-$4"):v},
+ data:v=>{const n=dig(v);return n.length===8?n.replace(/(\d{2})(\d{2})(\d{4})/,"$1/$2/$3"):v},
+ cep:v=>{const n=dig(v);return n.length===8?n.replace(/(\d{5})(\d{3})/,"$1-$2"):v},
+ uf:v=>v.toUpperCase().replace(/[^A-Z]/g,"")};
+const cpfOk=v=>{const n=dig(v);if(n.length!==11||/^(\d)\1{10}$/.test(n))return false;const c=k=>{let s=0;for(let i=0;i<k;i++)s+=+n[i]*(k+1-i);const r=(s*10)%11;return r===10?0:r};return c(9)===+n[9]&&c(10)===+n[10]};
+const dataOk=v=>{const m=String(v).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return false;const t=new Date(+m[3],+m[2]-1,+m[1]);return t.getFullYear()===+m[3]&&t.getMonth()===+m[2]-1&&t.getDate()===+m[1]&&+m[3]>1900};
+const boxes=()=>{$("acumBox").hidden=$("acum").value!=="sim";$("irBox").hidden=$("ir").value!=="nao"};
+const PAR=["Cônjuge","Companheiro(a)","Filho(a)","Enteado(a)","Pai ou mãe","Outro"];
+function renderDeps(focus){const L=d().deps;$("depVazio").hidden=!!L.length;
+ $("deps").innerHTML=L.map((x,i)=>`<div class="dep"><h4>Dependente ${i+1}</h4><label for="dep${i}nome">Nome completo</label><input id="dep${i}nome" data-dep="${i}" data-k="nome" value="${esc(x.nome)}"><div class="row"><div><label for="dep${i}par">Parentesco</label><select id="dep${i}par" data-dep="${i}" data-k="par"><option value="">Escolha</option>${PAR.map(o=>`<option${o===x.par?" selected":""}>${o}</option>`).join("")}${x.par&&!PAR.includes(x.par)?`<option selected>${esc(x.par)}</option>`:""}</select></div><div><label for="dep${i}cpf">CPF</label><input id="dep${i}cpf" data-dep="${i}" data-k="cpf" data-fmt="cpf" inputmode="numeric" value="${esc(x.cpf)}"></div><div><label for="dep${i}rg">RG <span class="hint">(se tiver)</span></label><input id="dep${i}rg" data-dep="${i}" data-k="rg" value="${esc(x.rg)}"></div></div><div class="actions"><button type="button" class="mini rm" data-deprm="${i}">Remover dependente ${i+1}</button></div></div>`).join("");
+ if(focus!=null){const el=$("dep"+focus+"nome");if(el)el.focus()}}
+function fill(){migrate(st.d);F.forEach(k=>{const el=$(k);if(!el)return;el.value=st.d[k]??DEF[k]??"";if(el.tagName==="SELECT"&&el.selectedIndex<0)el.selectedIndex=0});renderDeps();boxes()}
+const readF=()=>{F.forEach(k=>{const el=$(k);if(el)st.d[k]=el.value.trim()});save()};
+const form=$("f");
+const keep=t=>{if(t.dataset.dep!=null){const r=d().deps[+t.dataset.dep];if(r)r[t.dataset.k]=t.value.trim();save()}else readF()};
+form.addEventListener("input",e=>{keep(e.target);$("savedMsg").textContent="";boxes()});
+form.addEventListener("change",e=>{const t=e.target,k=t.dataset.fmt;if(k&&FMT[k]){const v=FMT[k](t.value.trim());if(v!==t.value)t.value=v}keep(t);if(t.id==="cpf")$("cpfMsg").textContent=t.value&&!cpfOk(t.value)?"Confira o CPF: os números não batem.":"";boxes()});
+form.addEventListener("submit",e=>{e.preventDefault();readF();const w=[];if(d().cpf&&!cpfOk(d().cpf))w.push("CPF");if(d().nasc&&!dataOk(d().nasc))w.push("data de nascimento (use dd/mm/aaaa)");d().deps.forEach((x,i)=>{if(x.cpf&&!cpfOk(x.cpf))w.push("CPF do dependente "+(i+1))});
+ if(w.length){say("savedMsg","Dados salvos. Antes de seguir, confira: "+w.join("; ")+".",2);return}say("savedMsg","Dados salvos neste aparelho.");location.hash="lista"});
+$("addDep").addEventListener("click",()=>{d().deps.push({nome:"",par:"",cpf:"",rg:""});save();renderDeps(d().deps.length-1)});
+$("deps").addEventListener("click",e=>{const b=e.target.closest("[data-deprm]");if(!b)return;if(b.dataset.c){d().deps.splice(+b.dataset.deprm,1);save();renderDeps()}else{b.dataset.c=1;b.textContent="Tocar de novo para remover"}});
+
+/* ---------- lista de documentos ---------- */
+const MOD="https://www.educacao.pr.gov.br/sites/seed/files/documento/2026-07/";
+const MOD12="https://www.educacao.pr.gov.br/sites/seed/files/documento/2026-12/";
+const EDITAL52="https://www.documentador.pr.gov.br/documentador/pub.do?action=d&uuid=@gtf-escriba-seed@13a247a5-dd83-497a-af2a-2ce1e236ff6a&emPg=true";
+const EDITAL="https://www.parana.pr.gov.br/sites/novo-parana/arquivos_restritos/files/documento/2026-07/edital52026_gsseed_prot261635593_pss_contratacao_temporaria_0.pdf";
+const NT="Não tem tipo próprio: levar ao NRE";
+const DOCS=[
+["g","Fichas que o kit preenche"],
+["nd","Declaração de não demissão do serviço público","ficha","Gere na etapa 3, assine no gov.br e guarde aqui o PDF assinado.","Declaração de não demissão do serviço público",[]],
+["ii","Declaração de inexistência de impedimento (Anexo XI)","ficha","Gere na etapa 3, assine no gov.br e guarde aqui o PDF assinado.","Declaração de inexistência de impedimento para contratação",[]],
+["ac","Declaração de acúmulo de cargo, funções e empregos públicos (Anexo VIII)","ficha","Modelo novo do Anexo VIII (retificado pelo Edital n.º 101/2026). Todo candidato entrega, mesmo sem outro cargo. Antes, responda na etapa 1 se tem outro cargo público.","Declaração de acúmulos de cargos",[["Modelo oficial (SEED)",MOD12+"declaracao_acumulo_cargo.pdf"]]],
+["db","Declaração de bens e rendimentos","ficha","Quem declara Imposto de Renda assina a Autorização do Decreto 2141/2008. Quem é isento assina a Declaração de Isenção. O kit gera a que vale para você, conforme sua resposta na etapa 1.","Autorização para cumprimento do Decreto Estadual 2141/2008 (quem declara IR) ou Declaração de isenção de imposto de renda (quem é isento)",[]],
+["tc","Termo de Ciência da conta bancária","ficha","É o termo da conta que o NRE pede. Sai com seus dados do Banco do Brasil. Assine e leve impresso no dia, com a cópia do comprovante da conta.",NT,[]],
+["aso","Atestado de Saúde Ocupacional (Anexo VI)","ficha","O kit preenche seus dados no modelo do Anexo VI. Imprima e leve ao médico: ele examina, marca APTO, põe local e data e assina com carimbo e CRM. Vale se emitido nos 90 dias anteriores à contratação.","Atestado de saúde ocupacional",[]],
+["fc","Ficha Cadastral","ficha","Sai com os campos do modelo da SEED. Para ficar completa, preencha os “Dados extras” no fim da etapa 1.","Ficha cadastral PSS",[]],
+["g","Tirar no site oficial"],
+["ins","Extrato e comprovante de inscrição no PSS","site","O extrato de dados da inscrição sai no NC/UFPR (reimpressão de documentos). O comprovante de inscrição sai no Sistema PSS, com login da Central de Segurança. Quem já foi contratado pela SEED como PSS fica dispensado de vários documentos pessoais (RG, CPF, CTPS, PIS, conta, endereço, reservista, título, certidões e bens) se apresentar o comprovante de inscrição com tempo de serviço automático ou a cópia do contrato PSS (subitem 12.7 do edital).","Comprovante de inscrição PSS",[["NC/UFPR: extrato da inscrição","https://inscricoes.nc.ufpr.br/seed/reimpressao"],["Sistema PSS: comprovante","http://www.pss.pr.gov.br/pss/acesso.do"]]],
+["cpf","Comprovante de situação do CPF","site","Consulta gratuita na Receita Federal.","Cadastro de Pessoa Física - CPF",[["Receita Federal","https://servicos.receita.fazenda.gov.br/Servicos/CPF/ConsultaSituacao/ConsultaPublica.asp"]]],
+["ae","Antecedentes criminais estaduais","site","Atestado do Instituto de Identificação do Paraná, pedido on-line no site da Polícia Civil, emitido nos 6 meses anteriores à contratação. O edital também aceita a certidão negativa do cartório distribuidor ou da vara de execução penal do fórum (veja o item no fim da lista).","Atestado/Certidão de Antecedentes Criminais (Esfera Estadual)",[["Polícia Civil do Paraná","https://www.policiacivil.pr.gov.br/Pagina/Solicitar-Atestados"]]],
+["af","Certidão de antecedentes criminais – esfera federal","site","Emitida nos 90 dias anteriores à contratação. O edital manda pedir no site da Polícia Federal ou do Ministério da Justiça. Se não sair (por exemplo, por nome igual), peça a certidão da Justiça Federal (TRF4).","Certidão de Antecedentes Criminais (Esfera Federal)",[["Polícia Federal (gov.br)","https://www.gov.br/pt-br/servicos/emitir-certidao-de-antecedentes-criminais"],["TRF4: Certidão Judicial","https://www2.trf4.jus.br/trf4/processos/certidao/index.php"]]],
+["te","Certidão de quitação eleitoral","site","No Autoatendimento Eleitoral do TSE: quadro “Certidões”, opção “Certidão de quitação eleitoral”. Também sai pelo aplicativo e-Título.","Título de Eleitor",[["TSE: Autoatendimento Eleitoral","https://www.tse.jus.br/servicos-eleitorais/autoatendimento-eleitoral#/"]]],
+["cnis","Número do PIS/PASEP (extrato CNIS)","site","O edital aceita o cartão do PIS ou um documento oficial com o número. O jeito mais fácil é o Meu INSS: “Extrato de Contribuição (CNIS)”, que mostra o NIT/PIS. A consulta CQC do eSocial, citada no edital, foi desligada em 2025. No primeiro emprego, a SEED faz o cadastro.","Cartão do PIS/PASEP",[["Meu INSS","https://meu.inss.gov.br"]]],
+["ctps","Carteira de Trabalho Digital","site","No aplicativo ou no site da Carteira de Trabalho Digital, baixe o PDF com os dados pessoais e os contratos.","Carteira de Trabalho e Previdência Social – CTPS",[["Carteira de Trabalho Digital","https://www.gov.br/pt-br/temas/carteira-de-trabalho-digital"]]],
+["bb","Comprovante da conta no Banco do Brasil","site","Conta corrente ou conta salário no Banco do Brasil, com agência e conta: extrato, contrato com o banco, foto do app (Bankline) ou cartão de débito/crédito.","Comprovante de conta corrente ou conta salário no Banco do Brasil",[]],
+["g","Documentos que você já tem"],
+["rg","Documento de identidade com foto","seu","RG ou CNH. Vale a versão digital do aplicativo gov.br, salva em PDF.","Cédula de identidade / Carteira Nacional de Habilitação",[]],
+["end","Comprovante de endereço atual","seu","Conta de luz, água ou telefone recente.","Comprovante de Endereço",[]],
+["esc","Diploma e histórico escolar","seu","Os da escolaridade que você informou na inscrição. Se a página estiver de lado, gire antes de enviar.","Diploma de Curso de Graduação / Histórico Escolar de Graduação",[]],
+["g","Só se for o seu caso"],
+["cert","Certidão de casamento e de nascimento dos filhos","cond","Para quem é casado(a) ou tem filhos. Digitalize frente e verso; uma certidão por filho.","Certidão de casamento / Certidão de nascimento de filhos menores",[]],
+["res","Certificado de reservista ou de dispensa","cond","Para homens com até 45 anos na data da contratação. Digitalize o seu certificado. Se não tiver mais o documento, procure a Junta de Serviço Militar da sua cidade.","Certificado de Reservista",[["Alistamento Militar Online (Exército)","https://alistamento.eb.mil.br"]]],
+["pnd","Boletim da Prova Nacional Docente (PND)","cond","Para quem usou a nota da PND na inscrição. Baixe o boletim no sistema do Inep.","Comprovante de participação na PND",[["Sistema PND","https://pnd.inep.gov.br/"]]],
+["tit","Títulos e tempo de serviço que deram pontos","cond","Para quem informou pós-graduação, cursos ou tempo de serviço na inscrição: certificados, históricos e Carteira de Trabalho (leve o original no dia).","Escolha o tipo que corresponde a cada comprovante",[]],
+["cart","Certidão do Cartório Distribuidor ou da Vara de Execução Penal","cond","Alternativa ao atestado estadual, aceita pelo edital: peça no fórum de cada cidade onde morou nos últimos 5 anos, emitida nos 6 meses anteriores à contratação. Leve no dia se o NRE pedir.","Atestado/Certidão de Antecedentes Criminais (Esfera Estadual)",[["Endereços do TJPR","https://www.tjpr.jus.br/endereco-de-orgaos-do-judiciario"]]],
+["pcd","Pessoa com deficiência: autodeclaração (Anexo V) e laudo médico","cond","Para quem se inscreveu como pessoa com deficiência. Candidato surdo: laudo com audiometria.","Autodeclaração de pessoa com deficiência / Laudo Médico",[["Modelo da autodeclaração",MOD+"pss_autodeclaracao_pessoa_com_deficiencia.pdf"],["Modelo do laudo",MOD+"pss_modelo_laudo_medico_candidato_deficiencia.pdf"]]],
+["pn","Pessoa negra: autodeclaração (Anexo IV)","cond","Para quem se inscreveu na reserva de vagas para pessoa negra.","Autodeclaração de Heteroidentificação (Pessoa Negra) / Termo de Homologação",[["Modelo da autodeclaração",MOD+"pss_autodeclaracao_pessoa_negra.pdf"]]],
+["ind","Escola indígena ou quilombola: declaração de anuência","cond","Para vagas em escolas indígenas ou quilombolas, quando o edital pedir.","Conforme a declaração",[["Anuência indígena",MOD+"pss_declaracao_anuencia_cacique_liderancas_indigena.pdf"],["Anuência quilombola",MOD+"pss_declaracao_anuencia_associacao_quilombos.pdf"]]],
+["ns","Nome social: solicitação (Anexo VII)","cond","Para quem usa nome social.","Conforme a solicitação",[["Modelo da solicitação",MOD+"pss_solicitacao_uso_nome_social.pdf"]]],
+["proc","Procuração (Anexo X)","cond","Se outra pessoa for representar você no NRE.",NT,[["Modelo de procuração",MOD+"pss_modelo_procuracao.pdf"]]],
+["cref","Inscrição no CREF","cond","Só para Educação Física.","Comprovante de inscrição no conselho regional de educação física",[]]
+];
+const items=DOCS.filter(x=>x[0]!=="g"),core=items.filter(x=>x[2]!=="cond"),ITEM=Object.fromEntries(items.map(x=>[x[0],x]));
+const TAG={ficha:["t-ficha","o kit preenche"],site:["t-site","tirar no site"],seu:["t-seu","você já tem"],cond:["t-seu","só se for o seu caso"]};
+$("docs").innerHTML=DOCS.map(x=>{if(x[0]==="g")return `<h3 class="grp">${x[1]}</h3>`;const id=x[0];
+ return `<div class="card doc" id="c-${id}"><label class="ck"><input type="checkbox" id="k-${id}" aria-labelledby="h-${id}"></label><div><h4 id="h-${id}"><label for="k-${id}">${x[1]}</label></h4><span class="tag ${TAG[x[2]][0]}">${TAG[x[2]][1]}</span><span class="st" id="s-${id}"></span><p>${x[3]}</p>${x[2]==="ficha"||x[5].length?`<div class="links">${x[2]==="ficha"?`<a href="#fichas">Ir para as fichas</a>`:""}${x[5].map(l=>`<a href="${l[1]}">${l[0]}</a>`).join("")}</div>`:""}<div class="files" id="fl-${id}"></div><label class="btn sec up">Guardar arquivo aqui<input type="file" accept=".pdf,image/*" multiple data-up="${id}" class="sr"></label><p class="saved" id="u-${id}" role="status"></p></div></div>`}).join("");
+$("tipos").innerHTML=items.map(x=>`<tr><td data-l="Documento">${x[1]}</td><td data-l="Tipo na Pasta">${x[4]}</td></tr>`).join("");
+function prog(){const n=core.filter(x=>st.ok[x[0]]).length;$("progTxt").textContent=`${n} de ${core.length} prontos`;$("progBar").style.width=(100*n/core.length)+"%";
+ items.forEach(x=>{const id=x[0],ok=!!st.ok[id],s=$("s-"+id);$("c-"+id).classList.toggle("done",ok);$("k-"+id).checked=ok;s.textContent=ok?"✓ pronto":st.gen[id]?"gerado, falta "+(id==="aso"?"o médico assinar":id==="fc"?"conferir":"assinar"):"";s.className="st"+(ok?"":" w")})}
+items.forEach(x=>$("k-"+x[0]).addEventListener("change",e=>{st.ok[x[0]]=e.target.checked;save();prog()}));
+
+/* ---------- salvar arquivos: três situações ---------- */
+const INV=!!(window.claude&&typeof window.claude.use==="function");
+let DL=null,DLK=!INV;
+const noDl=()=>INV&&DLK&&!DL;
+if(INV){try{window.claude.use("downloads").then(v=>{DL=v||null;DLK=true;uiMode()},()=>{DLK=true;uiMode()})}catch(e){DLK=true}}
+const dlWait=ms=>DLK?Promise.resolve():new Promise(r=>{const t0=Date.now(),i=setInterval(()=>{if(DLK||Date.now()-t0>ms){clearInterval(i);r()}},100)});
+const WHY={nodl:"Para baixar o arquivo, entre na sua conta Claude: botão “Entrar” ou “Sign in”, no alto da página. O arquivo continua guardado neste aparelho.",declined:"Download cancelado. O arquivo continua guardado neste aparelho.",host_unavailable:"Este aplicativo não consegue salvar arquivos. Abra o link no navegador do celular (Chrome) ou no computador.",rate_limited:"Muitos downloads seguidos. Espere alguns segundos e toque de novo.",rejected_extension:"Este tipo de arquivo não pode ser baixado sozinho por aqui. Use “Baixar tudo (.zip)”.",extension_not_enabled:"Este tipo de arquivo não pode ser baixado sozinho por aqui. Use “Baixar tudo (.zip)”.",too_large:"O arquivo é grande demais para baixar de uma vez. Baixe os arquivos um por um."};
+async function deliver(name,blob){
+ if(!INV){try{const a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return ""}catch(e){return "Não foi possível salvar o arquivo neste navegador."}}
+ await dlWait(5000);if(!DL)return DLK?WHY.nodl:"O download ainda não respondeu. Espere alguns segundos e toque de novo. Se continuar, confira se você entrou na sua conta Claude.";
+ try{await DL.save({filename:name,data:blob});return ""}catch(e){return WHY[e&&e.code]||"Não foi possível salvar agora. Tente de novo; se continuar, abra o link no navegador do computador."}}
+const LIBS={jspdf:["https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",()=>window.jspdf],jszip:["https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",()=>window.JSZip]};
+const lib=n=>{const L=LIBS[n];if(L[1]())return Promise.resolve();if(!L[2])L[2]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=L[0];s.onload=()=>L[1]()?ok():(L[2]=null,no());s.onerror=()=>{L[2]=null;s.remove();no()};document.head.appendChild(s)});return L[2]};
+
+/* ---------- arquivos guardados no aparelho ---------- */
+const kb=n=>n>1048576?(n/1048576).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(n/1024))+" KB";
+let FILES=[];
+async function renderFiles(){try{FILES=await allF()}catch(e){FILES=null}
+ items.forEach(x=>{const box=$("fl-"+x[0]);if(FILES===null){box.innerHTML='<p class="hint">Este navegador não deixa guardar arquivos aqui. Mantenha os PDFs numa pasta do aparelho.</p>';return}
+  box.innerHTML=FILES.filter(f=>f.doc===x[0]).sort((a,b)=>a.at-b.at).map(f=>`<div class="file"><span>${esc(f.name)} <span class="hint">(${kb(f.size)})</span></span><span class="fa"><button type="button" class="mini" data-get="${esc(f.k)}">Baixar<span class="sr"> ${esc(f.name)}</span></button><button type="button" class="mini rm" data-rm="${esc(f.k)}">Remover<span class="sr"> ${esc(f.name)}</span></button></span></div>`).join("")});bkInfo()}
+document.addEventListener("change",async e=>{const i=e.target.closest("[data-up]");if(!i)return;const doc=i.dataset.up;let n=0,big=0,fail=0;
+ for(const f of i.files){if(f.size>15*1048576){big++;continue}try{await putF(doc,f.name,f);n++}catch(x){fail++}}
+ i.value="";if(n){st.ok[doc]=true;st.ch=Date.now();save();prog()}await renderFiles();
+ say("u-"+doc,(n?`${n} arquivo${n>1?"s guardados":" guardado"} neste aparelho. `:"")+(big?`${big>1?big+" arquivos têm":"Um arquivo tem"} mais de 15 MB e não ${big>1?"foram guardados":"foi guardado"}: reduza o tamanho e tente de novo. `:"")+(fail?"Este navegador não deixou guardar aqui: mantenha o arquivo numa pasta do aparelho.":""),n?0:1)});
+document.addEventListener("click",async e=>{const g=e.target.closest("[data-get]"),r=e.target.closest("[data-rm]");if(!g&&!r)return;const b=g||r,k=b.dataset.get||b.dataset.rm,f=(FILES||[]).find(x=>x.k===k);if(!f)return;
+ if(r){if(r.dataset.c){try{await delF(k)}catch(x){}st.ch=Date.now();save();await renderFiles();say("u-"+f.doc,"Arquivo removido.")}else{r.dataset.c=1;r.textContent="Confirmar remoção";setTimeout(()=>{if(r.isConnected){delete r.dataset.c;r.textContent="Remover"}},5000)}return}
+ b.disabled=true;const er=await deliver(f.name,f.blob);b.disabled=false;say("u-"+f.doc,er||`“${f.name}” baixado.`,er?1:0)});
+
+/* ---------- baixar tudo, cópia de segurança e recuperação ---------- */
+const ascii=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
+const primeiro=()=>ascii((d().nome||"").trim().split(/\s+/)[0])||"professor";
+const ord=Object.fromEntries(items.map((x,i)=>[x[0],String(i+1).padStart(2,"0")]));
+const nomes=fs=>{const used={};return fs.map(f=>{let n=`${ord[f.doc]||"99"}_${f.name.replace(/[\\/:*?"<>|]+/g,"_")}`;if(used[n]){const k=++used[n],i=n.lastIndexOf(".");n=i>0?`${n.slice(0,i)}_${k}${n.slice(i)}`:`${n}_${k}`}else used[n]=1;return n})};
+const hojeN=()=>{if(BL)return "____/____/20____";const t=new Date();return `${String(t.getDate()).padStart(2,"0")}/${String(t.getMonth()+1).padStart(2,"0")}/${t.getFullYear()}`};
+function bkInfo(){const el=$("bkInfo"),t=st.bk?new Date(st.bk):null;el.textContent=t?`Última cópia baixada: ${t.toLocaleDateString("pt-BR")} às ${t.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}.`+(st.ch&&st.ch>st.bk?" Você mexeu nos arquivos depois disso: baixe de novo antes de sair.":""):"Você ainda não baixou uma cópia. Faça isso antes de sair, para não perder nada."}
+const feito=()=>{st.bk=Date.now();save();bkInfo()};
+if(window.showDirectoryPicker&&!INV&&window.self===window.top)$("dirBtn").hidden=false;
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-pasta]");if(!b)return;const PM=b.closest("#fichas")?$("pastaMsg2"):$("pastaMsg");
+ try{FILES=await allF()}catch(x){FILES=null}
+ if(!FILES||!FILES.length){say(PM,"Ainda não há arquivos guardados. Gere as fichas na etapa 3 ou use “Guardar arquivo aqui” na etapa 2.",2);return}
+ const pasta="Documentos_PSS_"+primeiro(),ns=nomes(FILES);
+ const dados=JSON.stringify({kit:"kitpss",v:2,d:st.d,ok:st.ok,gen:st.gen,files:FILES.map((f,i)=>({z:ns[i],doc:f.doc,name:f.name,gen:f.gen||""}))},null,1);
+ const leia=`Documentos do PSS de ${d().nome||""}\nPasta montada em ${hojeN()} pelo Kit Documentos PSS (ferramenta gratuita, não oficial).\n\nOs arquivos estão numerados na ordem da lista do kit.\nO arquivo 00_meus_dados_kit_pss.json guarda seus dados: use este .zip em "Recuperar meus dados" para continuar em outro aparelho.\n\nAssine as declarações no gov.br (assinador.iti.br) antes de enviar.\nO ASO precisa da assinatura do médico.\nConfira sempre o edital e a página oficial da SEED.\n`;
+ if(b.dataset.pasta==="dir"){try{const dir=await window.showDirectoryPicker({mode:"readwrite"}),sub=await dir.getDirectoryHandle(pasta,{create:true});const wr=async(n,c)=>{const h=await sub.getFileHandle(n,{create:true}),w=await h.createWritable();await w.write(c);await w.close()};for(let i=0;i<FILES.length;i++)await wr(ns[i],FILES[i].blob);await wr("00_meus_dados_kit_pss.json",dados);await wr("00_LEIA-ME.txt",leia);feito();say(PM,`${FILES.length} arquivos gravados na pasta “${pasta}”.`)}catch(x){say(PM,x&&x.name==="AbortError"?"Escolha de pasta cancelada.":"Este navegador não deixou gravar direto na pasta. Use “Baixar tudo (.zip)”.",1)}return}
+ b.disabled=true;say(PM,"Montando a pasta…");
+ try{await lib("jszip")}catch(x){b.disabled=false;say(PM,"Não consegui carregar o compactador. Confira a internet e toque de novo.",1);return}
+ let blob;try{const z=new JSZip(),fo=z.folder(pasta);FILES.forEach((f,i)=>fo.file(ns[i],f.blob));fo.file("00_meus_dados_kit_pss.json",dados);fo.file("00_LEIA-ME.txt",leia);blob=await z.generateAsync({type:"blob"})}catch(x){b.disabled=false;say(PM,"Não consegui montar a pasta. Baixe os arquivos um por um na etapa 2.",1);return}
+ const er=await deliver(pasta+".zip",blob);b.disabled=false;
+ if(er)say(PM,er,1);else{feito();say(PM,`“${pasta}.zip” baixado, com ${FILES.length} arquivo${FILES.length>1?"s":""} e a cópia dos seus dados. Para abrir, toque no arquivo e escolha “Extrair”.`)}});
+$("restore").addEventListener("change",async e=>{const f=e.target.files[0],m=$("restoreMsg");if(!f)return;say(m,"Lendo o arquivo…");
+ try{let o,z=null;
+  if(/\.zip$/i.test(f.name)){await lib("jszip");z=await JSZip.loadAsync(f);const j=Object.values(z.files).find(x=>/meus_dados_kit_pss\.json$/.test(x.name));if(!j)throw 0;o=JSON.parse(await j.async("string"))}else o=JSON.parse(await f.text());
+  if(!o||o.kit!=="kitpss"||!o.d)throw 0;
+  st.d=migrate(Object.assign({},o.d));Object.assign(st.ok,o.ok||{});Object.assign(st.gen,o.gen||{});save();fill();readF();
+  let n=0;if(z&&Array.isArray(o.files)){let cur=[];try{cur=await allF()}catch(x){}
+   for(const it of o.files){if(!it||!ITEM[it.doc])continue;const zf=Object.values(z.files).find(x=>!x.dir&&x.name.split("/").pop()===it.z);if(!zf)continue;const b=await zf.async("blob");if(cur.some(c=>c.doc===it.doc&&c.name===it.name&&c.size===b.size))continue;try{await putF(it.doc,String(it.name||it.z),b,it.gen);n++}catch(x){}}}
+  await renderFiles();prog();say(m,"Dados recuperados"+(n?` e ${n} arquivo${n>1?"s":""} de volta na lista`:"")+". Confira e toque em “Salvar e continuar”.")}
+ catch(x){say(m,"Não reconheci esse arquivo. Escolha o .zip baixado pelo kit ou o arquivo 00_meus_dados_kit_pss.json.",1)}
+ e.target.value=""});
+$("wipe").addEventListener("click",async e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c=1;b.textContent="Tocar de novo para apagar tudo";return}
+ try{localStorage.removeItem(KEY)}catch(x){}try{await tx("readwrite",o=>o.clear())}catch(x){}
+ st={d:{},ok:{},gen:{},visto:1};fill();readF();prog();await renderFiles();delete b.dataset.c;b.textContent="Apagar tudo deste aparelho";say("wipeMsg","Pronto: os dados e os arquivos foram apagados deste navegador.")});
+
+/* ---------- textos das fichas ---------- */
+const fem=()=>d().sexo==="Feminino",mas=()=>d().sexo==="Masculino";
+const g=(m,f,n)=>fem()?f:mas()?m:(n||m+"(a)");
+let BL=false;
+const R=k=>BL?"________________________":(d()[k]||"__________"),D=k=>BL?"":(d()[k]||"");
+const civ=()=>{if(BL)return "________________ (estado civil)";const c=d().civil||"__________";return fem()?c.replace("o(a)","a"):mas()?c.replace("(a)",""):c};
+const nacTxt=()=>BL?"________________ (nacionalidade)":(d().nac||g("brasileiro","brasileira"));
+const rgN=()=>BL?"____________________":(d().rg||d().cpf||"__________");
+const rgOrg=()=>[d().orgao,d().rgUf].filter(Boolean).join("/");
+const ed=()=>`Edital n.º ${BL?"52/2026":(d().edital||"____/____")} – GS/SEED`;
+const is52=()=>(d().edital||"").trim()==="52/2026";
+const loc=()=>BL?"______________________":`${R("cidade")}${d().uf?"-"+d().uf:""}`;
+const hoje=()=>{if(BL)return "____ de ________________ de 20____";const t=new Date(),m=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];return `${t.getDate()} de ${m[t.getMonth()]} de ${t.getFullYear()}`};
+const NB="\u00A0",X=v=>"["+NB+(v?"X":NB)+NB+"]",P=v=>"("+NB+(v?"X":NB)+NB+")",XB=(l,v)=>l+NB+X(v),PB=(l,v)=>l+NB+P(v),S3="   ";
+const ap=()=>d().apos==="sim",acu=()=>d().acum==="sim";
+const eu=()=>`Eu, ${R("nome")}, abaixo ${g("assinado","assinada")}, ${nacTxt()}, ${civ()}, ${g("portador","portadora")} de RG n.º ${rgN()}`;
+const sigC=()=>"Assinatura "+g("do candidato","da candidata","do(a) candidato(a)");
+
+const PW=595.28;
+function writer(pdf){
+ const p=pdf?new window.jspdf.jsPDF({unit:"pt",format:"a4"}):null,T=[];let M=64,W=PW-128,y=84;
+ const f=(b,s)=>{p.setFont("helvetica",b?"bold":"normal");p.setFontSize(s)};
+ const room=h=>{if(y+h>790){p.addPage();y=72}};
+ return {p,T,
+  margin(m){M=m;W=PW-2*m},
+  top(v){y=v},
+  at(){return y},
+  need(h){if(p)room(h)},
+  gap(n){if(p)y+=n},
+  title(t){T.push(t,"");if(!p)return;f(1,13);const l=p.splitTextToSize(t,W);room(l.length*17+16);p.text(l,PW/2,y,{align:"center",lineHeightFactor:1.3});y+=l.length*17+16},
+  par(t,o){o=o||{};T.push(t);if(o.gap==null||o.gap>4)T.push("");if(!p)return;const s=o.size||11.5,ind=o.in||0,wd=W-ind,lh=s*1.5;f(o.b,s);const l=p.splitTextToSize(t,wd);room(l.length*lh);
+   if(o.center)p.text(l,PW/2,y,{align:"center",lineHeightFactor:1.5});
+   else if(o.left||l.length<2||l.slice(0,-1).some(q=>q.indexOf(" ")<0))p.text(l,M+ind,y,{lineHeightFactor:1.5});
+   else p.text(l,M+ind,y,{align:"justify",maxWidth:wd,lineHeightFactor:1.5});
+   y+=l.length*lh+(o.gap==null?8:o.gap)},
+  row(cells,o){o=o||{};T.push(cells.map(c=>((c[0]?c[0]+" ":"")+(c[1]===null?"":c[1]?c[1]:"__________")).trim()).join("    "));if(!p)return;const s=o.size||10,lh=s*1.45;let x=M;
+   const cs=cells.map(c=>{const cw=W*(c[2]||1/cells.length);f(1,s);const lw=c[0]?p.getTextWidth(c[0])+4:0;f(0,s);const v=c[1]==null?"":String(c[1]),l=v?p.splitTextToSize(v,Math.max(40,cw-lw-8)):[],r={x,cw,lw,l,lab:c[0],line:c[1]!==null&&!v};x+=cw;return r});
+   const h=Math.max(1,...cs.map(c=>c.l.length))*lh;room(h);
+   cs.forEach(c=>{if(c.lab){f(1,s);p.text(c.lab,c.x,y)}f(0,s);if(c.l.length)p.text(c.l,c.x+c.lw,y,{lineHeightFactor:1.45});else if(c.line){p.setLineWidth(.4);p.line(c.x+c.lw,y+2,c.x+c.cw-8,y+2)}});
+   y+=h+(o.gap==null?5:o.gap)},
+  sec(t){T.push("",t);if(!p)return;room(44);y+=8;f(1,10.5);p.text(t,M,y);p.setLineWidth(.6);p.line(M,y+4,M+W,y+4);y+=20},
+  sig(label,sp){T.push("","______________________________",label,"");if(!p)return;room(84);y+=sp||46;p.setLineWidth(.6);p.line(PW/2-120,y,PW/2+120,y);f(0,10);p.text(label,PW/2,y+13,{align:"center"});y+=36},
+  box(fn){const y0=y-16;fn();if(p){p.setLineWidth(.8);p.rect(M-12,y0,W+24,y-y0+2);y+=24}},
+  hr(){if(!p)return;p.setLineWidth(.6);p.line(M-12,y-6,M+W+12,y-6);y+=10},
+  blank(n){for(let i=0;i<n;i++){T.push("____________________________________________");if(p){room(20);p.setLineWidth(.4);p.line(M,y+2,M+W,y+2);y+=20}}},
+  foot(src){if(!p)return;const n=p.getNumberOfPages();for(let i=1;i<=n;i++){p.setPage(i);f(0,7.5);p.setTextColor(90);p.text(src+(n>1?"  ·  página "+i+" de "+n:""),PW/2,814,{align:"center"});p.setTextColor(0)}}}}
+const hor=k=>D(k).replace(/^das\s+/i,"");
+function cargo(w,n,fill,cls){const v=k=>fill?D(k):"",e=v("aEsfera"),r=v("aRegime"),s=fill?(D("aSit")||"Ativo"):"",ina=/^Inativo/.test(s);
+ const H=(lab,k)=>`${XB(lab,!!v(k))} das ${v(k)?hor(k):"____ às ____"}`;
+ const reg=["Estatutário","CLT","Contrato Temporário","Cargo Comissionado"].map(q=>XB(q.replace(/ /g,NB),r===q)).join(S3);
+ w.need(cls?150:128);w.par(`DADOS DO ${n}º CARGO/${cls?"FUNÇÃO/":""}EMPREGO:`,{b:1,size:10,left:1,gap:3});
+ if(cls){w.row([["ÓRGÃO:",v("aOrgao"),1]]);w.row([["",["Federal","Estadual","Municipal","Conveniada"].map(q=>XB(q.toUpperCase(),e===q)).join(S3),1]]);
+  w.row([["SITUAÇÃO:",[XB("ATIVO",s==="Ativo"),XB("APOSENTADO",ina),XB("REFORMADO",0),XB("PENSIONISTA",0)].join(S3),1]])}
+ else w.row([["ÓRGÃO:",v("aOrgao")+(e==="Conveniada"?" (conveniada)":""),.42],["",["Federal","Estadual","Municipal"].map(q=>XB(q.toUpperCase(),e===q)).join(S3),.58]]);
+ w.row([["DENOMINAÇÃO DO CARGO/EMPREGO:",v("aCargo"),.76],["LF:","",.24]]);
+ w.row([["REGIME JURÍDICO:",reg,1]]);
+ if(!cls)w.row([["SITUAÇÃO:",[XB("Ativo",s==="Ativo"),XB("Inativo",ina),XB("Outros",0)].join(S3),1]]);
+ w.row([["DATA DE ADMISSÃO:",v("aAdm"),.5],["CARGA HORÁRIA SEMANAL:",v("aCH")?v("aCH")+" horas":"",.5]]);
+ w.row([["HORÁRIO DE TRABALHO:",null,1]],{gap:2});w.row([["",H("Manhã","aM"),.34],["",H("Tarde","aT"),.33],["",H("Noite","aN"),.33]]);
+ if(fill&&D("aHor"))w.row([["Horário informado:",D("aHor"),1]]);
+ if(cls)w.row([["DATA DA APOSENTADORIA:","",.5],["","(Em caso de aposentadoria).",.5]]);
+ w.gap(6)}
+const pessoais=(w,cls)=>{w.par("DADOS PESSOAIS:",{b:1,size:10.5,left:1,gap:3});w.row([["NOME:",D("nome"),1]]);w.row([["RG n.º",rgN(),.5],["CPF n.º",D("cpf"),.5]]);
+ w.row([["DATA DE NASCIMENTO:",D("nasc"),.45],["SEXO:",XB("MASCULINO",mas())+S3+XB("FEMININO",fem()),.55]]);
+ w.row([["ENDEREÇO RESIDENCIAL:",D("end")+(D("bairro")?" – "+D("bairro"):""),1]]);
+ if(cls){w.row([["MUNICÍPIO:",D("cidade"),.45],["CEP:",D("cep"),.3],["ESTADO:",D("uf"),.25]]);w.row([["FONE:",D("fone"),.4],["FUNÇÃO DE CONTRATAÇÃO:",D("funcao").toUpperCase(),.6]],{gap:10})}
+ else w.row([["MUNICÍPIO:",D("cidade")+(D("uf")?" – "+D("uf"):""),1]],{gap:10})};
+const BASE=["nome","cpf","sexo","civil","cidade","nre"];
+const PDFS=[
+{id:"nd",doc:"nd",t:"Declaração de não demissão do serviço público",fn:"Declaracao_Nao_Demissao",s:"Depois de baixar, assine no gov.br.",m:MOD+"pss_declaracao_nao_demissao_servico_publico.pdf",req:BASE.concat("orgao","rgUf"),main:()=>true,src:()=>"Texto conforme o modelo da SEED-PR (Declaração de não demissão de serviço público).",
+ make(w){w.title("DECLARAÇÃO DE NÃO DEMISSÃO DE SERVIÇO PÚBLICO");w.gap(10);
+  w.par(`${eu()}${rgOrg()?" "+rgOrg():""} e CPF n.º ${R("cpf")}, em atendimento ao ${ed()}, declaro para o fim específico de contratação pelo processo seletivo simplificado pelo Núcleo Regional de Educação de ${R("nre")}, que não fui ${g("demitido","demitida")} ou ${g("exonerado","exonerada")} do serviço público federal, estadual, distrital ou municipal em consequência de aplicação de pena disciplinar após sindicância, nos últimos 5 (cinco) anos, contados de forma retroativa a partir da data da contratação a que se refere o presente Edital, e que não perdi o cargo em razão de ordem judicial transitada em julgado a ser cumprida ou em cumprimento.`);
+  w.par("A não veracidade da declaração prestada é considerada como crime de falsidade ideológica, sujeitando-me às penas na lei.");
+  w.gap(14);w.par(`${loc()}, ${hoje()}.`,{left:1});w.sig(sigC())}},
+{id:"ii",doc:"ii",t:"Declaração de inexistência de impedimento (Anexo XI)",fn:"Declaracao_Inexistencia_Impedimento",s:"Depois de baixar, assine no gov.br.",m:MOD+"pss_declaracao_inexistencia_impedimento_contratacao.pdf",req:BASE,main:()=>true,src:()=>is52()?"Texto conforme o Anexo XI do Edital n.º 52/2026 – GS/SEED (retificado pelo Edital n.º 56/2026).":"Texto conforme o modelo da SEED-PR (Declaração de inexistência de impedimento para contratação).",
+ make(w){w.title("DECLARAÇÃO DE INEXISTÊNCIA DE IMPEDIMENTO PARA CONTRATAÇÃO");w.gap(6);
+  w.par(`${eu()} e CPF n.º ${R("cpf")}, em atendimento ${BL||is52()?"ao subitem 12.12 do ":"ao "}${ed()}, declaro, para o fim específico de contratação no processo seletivo simplificado pelo Núcleo Regional de Educação de ${R("nre")}, que não me encontro em nenhuma das situações impeditivas a seguir descritas:`);
+  ["a) dispensa administrativa geral decorrente de desempenho insatisfatório, contratação em desacordo com a legislação ou outras causas de rescisão administrativa não decorrentes de sindicância ou processo administrativo disciplinar, ocorridas há menos de 1 (um) ano, contado de forma retroativa à data da presente contratação;","b) rescisão contratual ou demissão resultante de sindicância ou processo administrativo disciplinar, assegurados o contraditório e a ampla defesa, ocorrida há menos de 5 (cinco) anos, contados de forma retroativa à data da presente contratação;","c) rescisão contratual ou demissão motivada por assédio sexual, importunação sexual ou prática de violência contra criança ou adolescente, ocorrida há menos de 10 (dez) anos, contados de forma retroativa à data da presente contratação.","Declaro, ainda, que não perdi cargo público em razão de ordem judicial transitada em julgado, a ser cumprida ou em cumprimento.","A não veracidade da declaração prestada é considerada crime de falsidade ideológica, sujeitando-me às penas na lei, sem prejuízo das demais sanções administrativas cabíveis, incluindo a rescisão imediata do contrato eventualmente firmado.","Obs.: Esta declaração de não impedimento se estende a todas as esferas da federação brasileira."].forEach(t=>w.par(t));
+  w.gap(10);w.par(`${loc()}, ${hoje()}.`,{left:1});w.sig(sigC())}},
+{id:"ac",doc:"ac",t:"Declaração de acúmulo de cargo, funções e empregos públicos (Anexo VIII)",fn:"Declaracao_Acumulo_Cargo_Anexo_VIII",s:"Modelo novo do Anexo VIII, retificado pelo Edital n.º 101/2026. Quem não tem outro cargo assina do mesmo jeito: a declaração já traz o texto “caso não possua outro cargo”. Depois de baixar, assine no gov.br.",m:MOD12+"declaracao_acumulo_cargo.pdf",req:["nome","sexo","nasc","end","cidade","cep","fone","acum"],main:()=>true,src:()=>"Campos conforme o Anexo VIII do Edital n.º 52/2026 – GS/SEED (retificado pelo Edital n.º 101/2026).",
+ make(w){const p=w.p,x0=50,W=PW-100,o=d(),tem=!BL&&o.acum==="sim";
+  const T=t=>w.T.push(t);
+  const v=(k,f)=>BL?"":(f?f(D(k)):D(k));
+  const fn=BL?"":[D("funcao"),"Contrato temporário PSS – SEED/PR"].filter(Boolean).join(" – ");
+  w.margin(50);w.top(70);w.title("ANEXO VIII – DECLARAÇÃO DE ACÚMULO DE CARGO, FUNÇÕES E EMPREGOS PÚBLICOS");
+  let y=w.at()-6;const H=24;
+  const font=(bd,sz)=>{p.setFont("helvetica",bd?"bold":"normal");p.setFontSize(sz)};
+  const box=(x,yy,on)=>{p.setLineWidth(.7);p.rect(x,yy-10,12,12);if(on){font(1,10);p.text("X",x+3,yy);font(0,10)}};
+  const row=(cells,h)=>{h=h||H;if(p){if(y+h>800){p.addPage();y=60}p.setLineWidth(.7);let x=x0;cells.forEach(c=>{const cw=W*c.w;p.rect(x,y,cw,h);const ty=y+h/2+4;
+     if(c.head){font(1,11);p.text(c.head,x+6,ty)}
+     else if(c.opts){font(0,10);let xx=x+6;if(c.lab){font(0,10.5);p.text(c.lab,xx,ty);xx+=p.getTextWidth(c.lab)+8}c.opts.forEach(op=>{font(0,10);box(xx,ty,op[1]);xx+=16;p.text(op[0],xx,ty);xx+=p.getTextWidth(op[0])+12})}
+     else{font(0,10.5);p.text(c.lab||"",x+6,ty);if(c.val){const lw=p.getTextWidth(c.lab||"")+10;font(0,10.5);const t=p.splitTextToSize(String(c.val),cw-lw-10)[0];p.text(t,x+lw,ty)}}
+     x+=cw});y+=h}
+   T(cells.map(c=>c.head||((c.lab||"")+(c.opts?" "+c.opts.map(op=>op[0]+" "+(op[1]?"(X)":"( )")).join(" "):"")+(c.val?" "+c.val:""))).join(" | "))};
+  const sx=BL?"":o.sexo;
+  row([{head:"DADOS PESSOAIS",w:1}],26);
+  row([{lab:"Nome:",val:v("nome"),w:.66},{lab:"RG:",val:BL?"":rgN(),w:.34}]);
+  row([{lab:"Data de Nascimento:",val:v("nasc"),w:.5},{opts:[["Masculino",sx==="Masculino"],["Feminino",sx==="Feminino"]],lab:"Sexo:",w:.5}]);
+  row([{lab:"Endereço residencial:",val:BL?"":[D("end"),D("bairro")].filter(Boolean).join(" – "),w:1}]);
+  row([{lab:"Município:",val:v("cidade"),w:.62},{lab:"CEP:",val:v("cep"),w:.38}]);
+  row([{lab:"Telefone:",val:v("fone"),w:.62},{lab:"Estado:",val:v("uf"),w:.38}]);
+  row([{lab:"Cargo/emprego/função pública para nomeação/contratação:",w:1}]);
+  row([{lab:"",val:fn,w:1}]);
+  const cargo=(n,fill)=>{const g=k=>fill?D(k):"",e=g("aEsfera"),r=g("aRegime"),si=fill?(D("aSit")||"Ativo"):"";
+   const h=(lab,k)=>({lab,k,val:g(k)});
+   row([{head:`DADOS DO ${n}º CARGO/EMPREGO:`,w:1}],26);
+   row([{lab:"Órgão:",val:g("aOrgao"),w:.5},{opts:[["Municipal",e==="Municipal"],["Estadual",e==="Estadual"],["Federal",e==="Federal"]],w:.5}]);
+   row([{lab:"Denominação do cargo/emprego:",val:g("aCargo"),w:.76},{lab:"LF:",w:.24}]);
+   row([{lab:"Regime Jurídico:",opts:[["Estatutário",r==="Estatutário"],["CLT",r==="CLT"],["Contrato Temporário",r==="Contrato Temporário"],["Cargo Comissionado",r==="Cargo Comissionado"]],w:1}]);
+   row([{lab:"Situação:",opts:[["Ativo",si==="Ativo"],["Inativo",/^Inativo/.test(si)],["Outros",false]],w:1}]);
+   row([{lab:"Data de Admissão:",val:g("aAdm"),w:.5},{lab:"Carga Horária Semanal:",val:g("aCH")?g("aCH")+" horas":"",w:.5}]);
+   row([{lab:"Horário de trabalho:",w:1}]);
+   row([{opts:[[`Manhã das ${g("aM")?hor("aM"):"______ às ______"}`,!!g("aM")]],w:.34},{opts:[[`Tarde das ${g("aT")?hor("aT"):"______ às ______"}`,!!g("aT")]],w:.33},{opts:[[`Noite das ${g("aN")?hor("aN"):"______ às ______"}`,!!g("aN")]],w:.33}],28)};
+  cargo(1,tem);cargo(2,false);
+  if(p){p.addPage();y=70}
+  const par=(t,bd,c)=>{T(t);if(!p)return;font(bd,bd?11:11);const l=p.splitTextToSize(t,W-20);if(c)p.text(l,PW/2,y,{align:"center",lineHeightFactor:1.5});else if(l.length>1)p.text(l,x0+10,y,{align:"justify",maxWidth:W-20,lineHeightFactor:1.5});else p.text(l,x0+10,y);y+=l.length*16.5+10};
+  par("DECLARAÇÃO",1,1);
+  par("VERACIDADE DAS INFORMAÇÕES PRESTADAS",1);
+  par("Declaro para fins de posse/admissão que as informações acima prestadas são verdadeiras, sob pena de estar infringindo o Artigo 299 do Código Penal Brasileiro.");
+  y+=8;par("CASO NÃO POSSUA OUTRO CARGO/EMPREGO OU FUNÇÃO PÚBLICA",1);
+  par("Eu, acima nominado(a), declaro para fins de posse/admissão, que não exerço cargo, emprego ou função pública remunerada, em Órgãos da Administração Direta ou Indireta do Governo Federal, Estadual ou Municipal, ou em outros Poderes do Estado, sob pena de estar infringindo o artigo 299 do Código Penal Brasileiro.");
+  y+=8;par("Estou ciente de que, caso ocorra alteração posterior na minha situação funcional, deverei comunicar o órgão de atuação.");
+  y+=24;par(BL?"______________________________, ____/____/20____":`${loc()}, ${hojeN()}`,0,1);if(p){font(0,9.5);p.text("Local, data",PW/2,y-8,{align:"center"})}
+  y+=46;if(p){p.setLineWidth(.6);p.line(PW/2-130,y,PW/2+130,y);font(0,10.5);p.text("Declarante",PW/2,y+14,{align:"center"})}T("______________________________");T("Declarante");
+  w.top(y+40)}},
+{id:"db",doc:"db",t:"Autorização do Decreto Estadual 2141/2008 (para quem declara Imposto de Renda)",fn:"Autorizacao_Decreto_2141",s:"Autoriza o Estado a consultar sua declaração de bens na Receita. Depois de baixar, assine no gov.br.",m:MOD+"pss_autorizacao_cumprimento_decreto_estadual21412008.pdf",req:["nome","cpf","cidade","orgao","rgUf","ir"],main:()=>d().ir!=="nao",src:()=>"Texto conforme o modelo da SEED-PR (Decreto Estadual n.º 2141/2008).",
+ make(w){w.title("AUTORIZAÇÃO PARA FINS DE CUMPRIMENTO DO DECRETO ESTADUAL N.º 2141/2008");w.gap(6);
+  w.row([["Nome:",D("nome"),1]],{size:11.5});w.row([["RG:",rgN()+(rgOrg()?" – "+rgOrg():""),.5],["CPF:",D("cpf"),.5]],{size:11.5,gap:16});
+  w.par("Pelo presente instrumento, autorizo os representantes legais do Estado do Paraná a requisitarem e acessarem as informações por mim prestadas à Receita Federal, relativas aos bens, direitos, valores e obrigações constantes das minhas declarações anuais de bens.");
+  w.par("Esta autorização é válida para fins do artigo 3º do Decreto Estadual n.º 2141/2008 e conforme previsto no artigo 198, § 1º, inciso II do CTN em caráter de atualização para todos os exercícios, conforme vínculo mantido com o Estado.");
+  w.par("Cônjuge e dependentes incluídos na Declaração de Rendimentos:",{left:1,gap:6});
+  const L=d().deps.filter(q=>q.nome);if(L.length)L.forEach(q=>{w.row([["Nome:",q.nome,1]],{size:11});w.row([["RG:",q.rg||"",.5],["CPF:",q.cpf||"",.5]],{size:11,gap:10})});else w.par("Não há cônjuge nem dependentes incluídos.",{left:1});
+  w.gap(12);w.par(`${loc()}, ${hoje()}.`,{left:1});w.sig(`${g("Servidor","Servidora")}: ${R("nome")}`)}},
+{id:"ir",doc:"db",t:"Declaração de Isenção de Imposto de Renda (para quem é isento)",fn:"Declaracao_Isencao_IR",s:"Para quem não entrega a declaração anual. Se você tem bens, pergunte ao NRE se também precisa da Declaração de Bens e Valores, que está no mesmo modelo oficial. Depois de baixar, assine no gov.br.",m:MOD+"pss_autorizacao_cumprimento_decreto_estadual21412008.pdf",req:["nome","cpf","sexo","cidade","irBase","irEx"],main:()=>d().ir==="nao",src:()=>"Texto conforme o modelo da SEED-PR (Decreto Estadual n.º 2141/2008).",
+ make(w){w.title("DECLARAÇÃO DE ISENÇÃO DE IMPOSTO DE RENDA PESSOA FÍSICA");w.gap(10);
+  w.par(`Eu, ${R("nome")}, R.G. n.º ${rgN()}, CPF ${R("cpf")}, DECLARO que sou ${g("isento","isenta")} de apresentar a Declaração Anual de Imposto de Renda Pessoa Física junto à Receita Federal do Brasil, ano base ${R("irBase")}, exercício ${R("irEx")}, na forma estabelecida pela legislação.`);
+  w.par("Declaro ainda a veracidade das informações prestadas no presente documento, sob pena de responsabilidade civil, administrativa e criminal.");
+  w.gap(14);w.par(`${loc()}, ${hoje()}.`,{left:1});w.sig(R("nome"))}},
+{id:"tc",doc:"tc",t:"Termo de Ciência da conta bancária",fn:"Termo_Ciencia_Conta_Bancaria",s:"Assine (no gov.br ou à mão) e leve impresso ao NRE, com a cópia do comprovante da conta.",m:MOD+"pss_termo_ciencia.pdf",req:["nome","cpf","ag","conta","cidade"],main:()=>true,src:()=>"Texto conforme o Termo de Ciência da SEED-PR.",
+ make(w){w.title("TERMO DE CIÊNCIA");w.gap(6);
+  w.par("De acordo com o disposto na Resolução nº 3402/2006 do Conselho Monetário Nacional - CMN, que determina que as Instituições Financeiras na prestação de serviços de pagamento de salário, proventos, soldos, vencimentos, aposentadorias, pensões e similares, ficam obrigadas a proceder aos respectivos créditos em nome dos beneficiários mediante utilização de contas destinadas ao registro e controle do fluxo de recursos (conta salário).");
+  w.par("E, conforme Contrato de Prestação de Serviços Financeiros e outras Avenças nº 05/2011-SEAP, firmado entre o Governo do Estado do Paraná e o Banco do Brasil S.A.");
+  w.par(`Eu, ${R("nome")}, RG nº: ${rgN()}, CPF nº: ${R("cpf")}, declaro que estou ciente da necessidade do cumprimento do disposto na referida Resolução e informo que meus dados bancários são os seguintes:`);
+  ["• Banco: 001 – Banco do Brasil,",`• Agência: ${R("ag")}`,`• Conta Bancária: ${R("conta")}`].forEach(t=>w.par(t,{left:1,in:18,gap:3}));w.gap(8);
+  w.par("» Será rejeitado o crédito do pagamento em contas inativas, bloqueadas e/ou sem movimento.");
+  w.par("Declaro ainda, que é de minha inteira responsabilidade as informações bancárias acima citadas ou a ausência das mesmas, o que implicará na rejeição dos valores pelo Banco e retorno aos cofres públicos.");
+  w.gap(10);w.par(`${loc()}, ${hoje()}.`,{left:1});w.sig("ASSINATURA");
+  w.par("Anexar cópia de Comprovante da Conta Corrente (Extrato Bancário, Contrato, Cópia Legível do Cartão)",{size:9.5,left:1})}},
+{id:"aso",doc:"aso",t:"Atestado de Saúde Ocupacional, para levar ao médico (Anexo VI)",fn:"ASO_para_o_medico",s:"Imprima e leve ao médico. Só ele marca APTO, põe local e data e assina com carimbo e CRM.",m:MOD+"pss_atestado_saude_ocupacional.pdf",req:["nome","cpf","nasc","sexo","rgUf"],main:()=>true,src:()=>is52()?"Campos conforme o Anexo VI do Edital n.º 52/2026 – GS/SEED.":"Campos conforme o modelo da SEED-PR (Atestado de Saúde Ocupacional).",
+ make(w){const fn=BL?"":(D("funcao")||"Professor"),o={size:10.5};w.margin(56);w.top(64);w.title("ATESTADO DE SAÚDE OCUPACIONAL");
+  w.box(()=>{w.par("PARECER DO MÉDICO EXAMINADOR",{b:1,size:10.5,center:1,gap:6});w.hr();
+   w.row([["Nome:",D("nome"),1]],o);w.row([["RG:",rgN(),.42],["UF:",D("rgUf"),.16],["CPF:",D("cpf"),.42]],o);
+   w.row([["Data de Nascimento:",D("nasc"),.55],["Sexo:",D("sexo"),.45]],o);
+   w.row([["Função pretendida:",["Professor","Professor Pedagogo","Intérprete"].map(q=>PB(q.replace(/ /g,NB),fn===q)).join(S3),1]],{size:10.5,gap:10});w.hr();
+   w.par("Atesto que o candidato acima descrito foi submetido a Exame Médico e encontra-se:",{size:10.5,left:1});
+   w.par(`${P(0)} APTO (A) para exercer a função de ${fn||"______________________"}, gozando de plena saúde física e mental e não se enquadra em nenhuma das situações de inaptidão temporária descritas no ${ed()}.`,o);
+   w.par(`${P(0)} INAPTO (A) para exercer a função de ${fn||"______________________"}.`,{size:10.5,left:1,gap:12});
+   w.par("No caso de gestante, informar: A gestante encontra-se na ________ semana de gestação.",{size:10.5,left:1});
+   w.par("No caso de se enquadrar em uma ou mais situações de inaptidão temporária, informar por qual situação.",{size:10.5,left:1,gap:10});
+   w.blank(2);w.par("(De acordo com a legislação vigente).",{size:10.5,left:1,gap:12});
+   w.row([["Local:","",.55],["Data:","____/____/20____",.45]],o);
+   w.sig("Médico Examinador – Assinatura e Carimbo/CRM")});
+  w.box(()=>{w.par("Para preenchimento do candidato na data de sua contratação",{b:1,size:10.5,left:1});
+   w.par(`Eu, ${R("nome")}, RG n.º ${rgN()}, declaro que nesta data de início do meu contrato de trabalho pelo regime especial permaneço em plenas condições de saúde física e mental para desempenhar as atribuições da função para a qual estou sendo ${g("contratado","contratada")}.`,o);
+   w.par("Local e data: ______________________, ____ de ______________ de ______",{size:10.5,left:1,gap:0});
+   w.sig(sigC(),34)})}},
+{id:"fc",doc:"fc",t:"Ficha Cadastral",fn:"Ficha_Cadastral_PSS",s:"Sem assinatura. O que você não preencheu nos “Dados extras” da etapa 1 sai com uma linha para completar à mão.",m:MOD+"pss_ficha_cadastral.pdf",req:["nome","cpf"],main:()=>true,src:()=>"Campos conforme a Ficha Cadastral do PSS (modelo da SEED-PR).",
+ make(w){const x=d(),e=x.escol,L=x.deps.filter(q=>q.nome);w.margin(46);w.title("FICHA CADASTRAL");
+  w.row([["INFORMAÇÃO PARA",`ADMISSÃO ${P(1)}      ALTERAÇÃO ${P(0)}`,1]]);
+  w.row([["EDITAL",BL?"52/2026":D("edital"),.3],["ETAPA","",.25],["DATA CONTRATAÇÃO","",.45]]);
+  w.row([["LISTA:",["PN","PCD","AMPLA"].map(q=>PB(q,x.listaPss===q)).join(S3),1]]);
+  w.row([["MUNICÍPIO","",.34],["ESCOLA","",.36],["DISCIPLINA","",.3]]);
+  w.sec("INFORMAÇÕES PESSOAIS");w.row([["NOME:",D("nome"),1]]);
+  w.row([["SEXO:",PB("M",mas())+S3+PB("F",fem()),1]]);
+  w.row([["RAÇA:",[["0","INDÍGENA"],["2","BRANCA"],["4","NEGRA"],["6","AMARELA"],["8","PARDA"]].map(q=>q[0]+NB+P(x.raca===q[0])+NB+q[1]).join(S3),1]]);
+  w.row([["DATA NASC.",D("nasc"),.5],["ESTADO NASC.",D("nascUf"),.5]]);
+  w.row([["PAÍS NASC.",x.nac?"":"BRASIL",.5],["CIDADE NASC.",D("nascCidade"),.5]]);
+  w.row([["PAI:",D("pai"),1]]);w.row([["MÃE:",D("mae"),1]]);
+  w.row([["RG:",rgN()+(x.orgao?" "+x.orgao:""),.5],["PAÍS EMISSOR:","BRASIL",.5]]);
+  w.row([["CPF:",D("cpf"),.5],["ESTADO EMISSOR:",D("rgUf"),.5]]);
+  w.row([["GRUPO E FATOR SANGUÍNEO:",D("sangue"),1]]);
+  w.row([["TELEFONE:",D("fone"),.5],["",`${P(0)} RESIDENCIAL   ${P(0)} RECADOS`,.5]]);
+  w.row([["TELEFONE:",D("fone2"),.5],["",`${P(0)} RESIDENCIAL   ${P(!!x.fone2)} RECADOS`,.5]]);
+  w.row([["ENDEREÇO RESIDENCIAL:",D("end"),1]]);
+  w.row([["CEP:",D("cep"),.24],["BAIRRO:",D("bairro"),.32],["ESTADO:",D("uf"),.14],["CIDADE:",D("cidade"),.3]]);
+  w.row([["PAÍS:","BRASIL",.5],["ESTADO CIVIL:",x.civil?civ().toUpperCase():"",.5]]);
+  w.sec("DOCUMENTOS");
+  w.row([["CARTEIRA DE IDENTIDADE:",rgN(),.5],["PIS/PASEP:",D("pis"),.5]]);
+  w.row([["DATA EMISSÃO:",D("rgData"),.5],["DATA INCLUSÃO:","",.5]]);
+  w.row([["PAÍS:","BRASIL",.3],["BANCO:","",.4],["ESTADO EMISSOR:",D("rgUf"),.3]]);
+  w.row([["ÓRGÃO EMISSOR:",D("orgao"),1]],{gap:10});
+  w.row([["TÍTULO ELEITORAL",null,.5],["HISTÓRICO CNH",null,.5]]);
+  w.row([["Nº TÍTULO:",D("titulo"),.5],["DATA EMISSÃO:",D("cnhData"),.5]]);
+  w.row([["ZONA:",D("zona"),.5],["Nº CNH:",D("cnh"),.5]]);
+  w.row([["SEÇÃO:",D("secao"),.5],["TIPO CNH:",D("cnhTipo"),.5]]);
+  w.row([["DATA EMISSÃO:",D("tituloData"),.5],["VENCIMENTO:",D("cnhVenc"),.5]]);
+  w.row([["PAÍS:","BRASIL",.5],["ESTADO:",D("tituloUf"),.5]],{gap:10});
+  w.row([["CPF:",D("cpf"),1]]);
+  w.need(60);w.row([["CARTEIRA DE TRABALHO",null,.36],["DATA EMISSÃO:",D("ctpsData"),.64]]);
+  w.row([["Nº CTPS:",D("ctps"),.36],["SÉRIE:",D("ctpsSerie"),.32],["ESTADO:",D("ctpsUf"),.32]],{gap:10});
+  w.row([["DOC. MILITAR (apenas para o sexo masculino) Nº:",fem()?"não se aplica":D("mil"),1]]);
+  w.row([["CATEGORIA MILITAR:",fem()?"não se aplica":D("milCat"),1]]);
+  w.sec("CADASTRO DE RECURSOS HUMANOS");
+  w.par("HISTÓRICO DE NACIONALIDADE (caso tenha histórico de outras nacionalidades)",{size:9.5,left:1,gap:4});
+  w.row([["PAÍS:","",.34],["SITUAÇÃO:","",.33],["NACIONALIDADE:","",.33]]);
+  w.row([["Nº PASSAPORTE:","",.34],["PAÍS EMISSOR:","",.33],["ESTADO:","",.33]]);
+  w.row([["DATA EMISSÃO:","",.5],["DATA VENCIMENTO:","",.5]]);
+  w.sec("HISTÓRICO ACADÊMICO");
+  w.row([["ESCOLARIDADE:",`${P(0)} Ensino fundamental   ${P(e==="mc")} Ensino médio   ${P(e==="sc"||e==="si")} Superior`,1]]);
+  w.row([["SITUAÇÃO:",`${P(e==="sc"||e==="mc")} Completo   ${P(e==="si")} Incompleto`,.6],["Ano conclusão:",D("anoConc"),.4]]);
+  w.row([["GRADUAÇÃO – CURSO:",D("curso"),1]]);
+  w.row([["INSTITUIÇÃO:",D("inst"),.62],["ANO DE CONCLUSÃO:",D("anoConc"),.38]]);
+  w.row([["",`PRESENCIAL ${P(x.modal==="p")}   À DISTÂNCIA ${P(x.modal==="d")}`,1]]);
+  w.row([["PÓS-GRADUAÇÃO – INSTITUIÇÃO:",D("posInst"),.62],["CARGA HORÁRIA:",D("posCH"),.38]]);
+  w.sec("DADOS BANCÁRIOS");
+  w.row([["BANCO:","BANCO DO BRASIL",.4],["AGÊNCIA:",D("ag"),.3],["Nº CONTA:",D("conta"),.3]]);
+  w.row([["TIPO CONTA:",D("tipoConta").replace("conta ","").toUpperCase(),1]]);
+  w.sec("DEPENDENTES");
+  L.concat([{},{},{}]).slice(0,Math.max(3,L.length)).forEach(q=>w.row([["NOME:",q.nome||"",.4],["DEPENDÊNCIA:",(q.par||"").toUpperCase(),.33],["CPF:",q.cpf||"",.27]]))}}
+];
+const OFIC=[["Autodeclaração de pessoa negra (Anexo IV)",MOD+"pss_autodeclaracao_pessoa_negra.pdf"],["Autodeclaração de pessoa com deficiência (Anexo V)",MOD+"pss_autodeclaracao_pessoa_com_deficiencia.pdf"],["Laudo médico de pessoa com deficiência (Anexo III)",MOD+"pss_modelo_laudo_medico_candidato_deficiencia.pdf"],["Solicitação de nome social (Anexo VII)",MOD+"pss_solicitacao_uso_nome_social.pdf"],["Termo de desistência do contrato (Anexo IX)",MOD+"pss_termo_desistencia_contrato.pdf"],["Procuração (Anexo X)",MOD+"pss_modelo_procuracao.pdf"],["Formulário para recurso no e-Protocolo",MOD+"pss_formulario_recurso_eprotocolo.pdf"],["Anuência indígena",MOD+"pss_declaracao_anuencia_cacique_liderancas_indigena.pdf"],["Anuência quilombola",MOD+"pss_declaracao_anuencia_associacao_quilombos.pdf"],["Declaração de bens e valores",MOD+"pss_autorizacao_cumprimento_decreto_estadual21412008.pdf"]];
+const LAB={nome:"nome",cpf:"CPF",sexo:"sexo",civil:"estado civil",cidade:"cidade",nasc:"data de nascimento",end:"endereço",fone:"celular",ag:"agência",conta:"conta",nre:"NRE",orgao:"órgão emissor do RG",rgUf:"estado que emitiu o RG",ir:"se você declara Imposto de Renda",apos:"se recebe aposentadoria",acum:"se tem outro cargo público",cep:"CEP",irBase:"ano-base",irEx:"exercício"};
+const miss=f=>f.req.filter(k=>!d()[k]);
+const build=(f,pdf)=>{const w=writer(pdf);f.make(w);if(pdf)w.foot(f.src());return w};
+const fname=f=>`${f.fn}_${primeiro()}.pdf`;
+const card=f=>{const m=miss(f);return `<div class="card ficha"><div><h3>${f.t}</h3><p>${f.s}</p>${m.length?`<p class="err">Falta na etapa 1: ${m.map(k=>LAB[k]||k).join(", ")}.</p>`:""}</div><div class="actions"><button class="btn" type="button" data-pdf="${f.id}">${noDl()?"Gerar PDF":"Baixar PDF preenchido"}</button><button class="btn sec" type="button" data-branco="${f.id}">Baixar em branco</button></div><p class="saved" id="r-${f.id}" role="status"></p><details><summary>Ver o texto e o modelo oficial</summary><div><div class="actions" style="margin-top:0"><button class="btn sec" type="button" data-txt="${f.id}">Mostrar o texto preenchido</button><a class="btn sec" href="${f.m}">${f.ml||"Modelo oficial em branco"}</a></div><div id="t-${f.id}"></div></div></details></div>`};
+function renderFichas(){$("brancoList").innerHTML=PDFS.map(f=>`<button class="btn sec" type="button" data-branco="${f.id}">${f.t}</button>`).join("")+OFIC.map(o=>`<a class="btn sec" href="${o[1]}">${o[0]} (modelo da SEED)</a>`).join("");const all=new Set();PDFS.filter(f=>f.main()).forEach(f=>miss(f).forEach(k=>all.add(LAB[k]||k)));$("faltaDados").hidden=!all.size;$("faltaLista").textContent=[...all].join(", ");$("fichaList").innerHTML=PDFS.filter(f=>f.main()).map(card).join("");$("fichaOutros").innerHTML=PDFS.filter(f=>!f.main()).map(card).join("")}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-pdf]");if(!b)return;const f=PDFS.find(x=>x.id===b.dataset.pdf),msg=$("r-"+f.id),m=miss(f);
+ if(m.length){say(msg,"Complete na etapa 1: "+m.map(k=>LAB[k]||k).join(", ")+".",1);return}
+ b.disabled=true;say(msg,"Preparando o PDF…");
+ try{await lib("jspdf")}catch(x){b.disabled=false;say(msg,"Não consegui carregar o gerador de PDF. Confira a internet e toque de novo.",1);return}
+ let blob;try{blob=build(f,true).p.output("blob")}catch(x){b.disabled=false;say(msg,"Não consegui montar este PDF. Confira os dados da etapa 1 e tente de novo.",1);return}
+ const name=fname(f);let kept=true;
+ try{for(const r of await allF())if(r.gen===f.id||(!r.gen&&r.doc===f.doc&&r.name===name))await delF(r.k);await putF(f.doc,name,blob,f.id)}catch(x){kept=false}
+ st.gen[f.doc]=Date.now();st.ch=Date.now();save();prog();renderFiles();
+ const er=await deliver(name,blob);b.disabled=false;
+ const prox=f.id==="aso"?"Imprima e leve ao médico.":f.id==="fc"?"Confira os campos em branco.":"Agora confira e assine no gov.br.";
+ if(!er)say(msg,`“${name}” baixado. ${prox} Depois, guarde o arquivo final na etapa 2 para marcar como pronto.`);
+ else if(noDl())say(msg,(kept?"PDF gerado e guardado neste aparelho. ":"PDF gerado. ")+"Para baixar, entre na sua conta Claude (botão “Entrar” ou “Sign in”, no alto) e toque em “Baixar tudo”. Enquanto isso, veja e copie o texto em “Ver o texto e o modelo oficial”.",2);
+ else say(msg,er+(kept?"":" O navegador também não deixou guardar o PDF aqui."),1)});
+async function branco(f){BL=true;const sd=st.d;st.d={deps:[],edital:"52/2026"};try{return build(f,true).p.output("blob")}finally{st.d=sd;BL=false}}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-branco]");if(!b)return;const f=PDFS.find(x=>x.id===b.dataset.branco),msg=b.closest("#brancoBox")?$("brancoMsg"):$("r-"+f.id);
+ b.disabled=true;say(msg,"Preparando a ficha em branco…");
+ try{await lib("jspdf")}catch(x){b.disabled=false;say(msg,"Não consegui carregar o gerador de PDF. Confira a internet e toque de novo.",1);return}
+ let blob;try{blob=await branco(f)}catch(x){b.disabled=false;say(msg,"Não consegui montar esta ficha em branco. Tente de novo.",1);return}
+ const er=await deliver(f.fn+"_em_branco.pdf",blob);b.disabled=false;say(msg,er||`“${f.fn}_em_branco.pdf” baixado. Imprima e preencha à mão, com letra de forma.`,er?1:0)});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-brancozip]");if(!b)return;const msg=$("brancoMsg");b.disabled=true;say(msg,"Montando as fichas em branco…");
+ try{await lib("jspdf");await lib("jszip")}catch(x){b.disabled=false;say(msg,"Não consegui carregar o gerador. Confira a internet e toque de novo.",1);return}
+ const z=new JSZip(),fo=z.folder("Fichas_PSS_em_branco");for(const f of PDFS)fo.file(f.fn+"_em_branco.pdf",await branco(f));
+ fo.file("LEIA-ME.txt","Fichas do PSS (Edital n.º 52/2026 – GS/SEED) em branco, para imprimir e preencher à mão.\nO ASO é preenchido e assinado pelo médico.\nOs outros modelos oficiais (laudo, autodeclarações, nome social, desistência, procuração, recurso, anuências) estão na página da SEED: https://www.educacao.pr.gov.br/DocumentosContratacaoPSS\nKit Documentos PSS: ferramenta gratuita, não oficial.\n");
+ const er=await deliver("Fichas_PSS_em_branco.zip",await z.generateAsync({type:"blob"}));b.disabled=false;say(msg,er||"“Fichas_PSS_em_branco.zip” baixado, com "+PDFS.length+" fichas em branco.",er?1:0)});
+const texto=f=>build(f,false).T.join("\n").replace(/\u00A0/g," ").replace(/\n{3,}/g,"\n\n").trim();
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-txt]"),c=e.target.closest("[data-copy]");if(!b&&!c)return;const id=b?b.dataset.txt:c.dataset.copy,f=PDFS.find(x=>x.id===id),txt=texto(f);
+ if(b){$("t-"+id).innerHTML=`<pre class="txt" tabindex="0" id="pre-${id}"></pre><div class="actions"><button class="btn sec" type="button" data-copy="${id}">Copiar o texto</button></div><p class="saved" id="cp-${id}" role="status"></p>`;$("pre-"+id).textContent=txt;return}
+ try{await navigator.clipboard.writeText(txt);say("cp-"+id,"Texto copiado. Cole num documento (Word ou Google Docs), salve em PDF e assine.")}
+ catch(x){try{const r=document.createRange();r.selectNodeContents($("pre-"+id));const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(y){}say("cp-"+id,"Não deu para copiar sozinho. O texto ficou selecionado: use o “Copiar” do seu aparelho.",2)}});
+function uiMode(){const n=noDl();document.querySelectorAll("[data-semdl]").forEach(e=>e.hidden=!n);if(!$("fichas").hidden)renderFichas()}
+
+/* ---------- contato do NRE ---------- */
+const NRE={"Apucarana":"nreapu","Área Metropolitana Norte":"nremetn","Área Metropolitana Sul":"nremts","Assis Chateaubriand":"nreasd","Campo Mourão":"nrecpm","Cascavel":"nrecsc","Cianorte":"nrecne","Cornélio Procópio":"nrecpp","Curitiba":"nrecta","Dois Vizinhos":"nredvz","Foz do Iguaçu":"nrefoz","Francisco Beltrão":"nrefnb","Goioerê":"nregre","Guarapuava":"nregrp","Ibaiti":"nreibt","Irati":"nreiri","Ivaiporã":"nreivp","Jacarezinho":"nrejzo","Laranjeiras do Sul":"nrelds","Loanda":"nreloa","Londrina":"nrelda","Maringá":"nremga","Paranaguá":"nrepga","Paranavaí":"nrepva","Pato Branco":"nrepbc","Pitanga":"nrepig","Ponta Grossa":"nrepgo","Telêmaco Borba":"nreteb","Toledo":"nretoo","Umuarama":"nreumr","União da Vitória":"nreuva","Wenceslau Braz":"nrewbz"};
+$("nres").innerHTML=Object.keys(NRE).map(n=>`<option value="${n}">`).join("");
+const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const nreInfo=()=>{const k=Object.keys(NRE).find(n=>norm(n)===norm(d().nre));$("nreMail").textContent=k?`E-mail do RH do NRE de ${k}: ${NRE[k]}_rh@educacao.pr.gov.br. `:""};
+
+/* ---------- navegação ---------- */
+const views=["inicio","dados","lista","fichas","enviar"];let first=true;
+function route(){const h=location.hash.slice(1),v=views.includes(h)?h:(st.visto?(d().nome&&d().cpf?"lista":"dados"):"inicio");
+ if(v!=="inicio"&&!st.visto){st.visto=1;save()}
+ views.forEach(x=>$(x).hidden=x!==v);document.body.dataset.v=v;
+ document.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ if(v==="fichas")renderFichas();if(v==="enviar")nreInfo();
+ if(!first){window.scrollTo(0,0);const t=$(v).querySelector("h2");if(t)try{t.focus({preventScroll:true})}catch(e){}}first=false}
+addEventListener("hashchange",route);
+
+fill();readF();prog();renderFiles();uiMode();route();
+setTimeout(()=>{lib("jspdf").catch(()=>{});lib("jszip").catch(()=>{})},1500);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=optional" rel="stylesheet">
+</body></html>
